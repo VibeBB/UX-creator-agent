@@ -59,7 +59,7 @@ def test_publish_workflow_tracks_its_own_changes() -> None:
         encoding="utf-8"
     )
     assert '".github/workflows/publish-ux-images.yml"' in text
-    assert '"scripts/update_image_digest_lock.py"' in text
+    assert '".trivyignore"' in text
 
 
 def test_image_workflows_record_provenance_and_upload_smoke() -> None:

@@ -90,29 +90,6 @@ service blueprints, statecharts, QCD — and projects them into diagrams
 
 ## Repository layout
 
-```
-src/ux_creator/         Python core: contract, gates, projections, imports,
-                        requests, proposals, responses, production,
-                        advisory, report,
-                        render, doctor, ruby_bridge, cli, mcp_server
-plugins/ux/             OpenHands plugin (agents, commands, skills, hooks,
-                        launcher, .mcp.json)
-ruby/                   ux-dsl library, runner, rubocop config, minitest
-docker/                 ux-tools Dockerfile, puppeteer-config.json
-examples/               smart-kettle (.ux.rb + generated .ux.json),
-                        smart-kettle-product (CMF, content, bard cues,
-                        production plan)
-scripts/                verify_all, check_plugin_load, run_in_locked_image,
-                        e2e_authoring, check_ruby_dsl, publish/release helpers
-tests/                  pytest suite (contract, gates, projections, imports,
-                        requests, cli, hooks, plugin assets)
-docs/                   operations, ADRs, research
-.github/workflows/      ci, publish-ux-images, locked-image-check, release,
-                        workflow-lint, digest-lock-sweep,
-                        check-dependency-updates, pr-branch-cleanup,
-                        main-ci-failure-issue
-```
-
 ## Building, testing, and linting
 
 ```bash
@@ -171,31 +148,10 @@ Shared workflows are canonical across the family; change all 11 copies together 
 
 ## CI/CD
 
-Digest-lock PRs use `scripts/publish_image_pin_pr.sh`: the publisher
-dispatches `ci.yml` and `workflow-lint.yml` on the lock branch, then polls
-the authoritative required-check set for up to 15 minutes. Non-required
-failures do not block publishing; a concluded required-check failure or a PR
-closed without merge fails the job. A PR merged externally triggers the
-existing post-merge main workflows. If required checks are still pending at
-the deadline, the publisher arms squash auto-merge with branch deletion and
-exits successfully.
-
-The release bump-version state machine lives in `scripts/release_bump.sh`
-(the workflow step is a thin wrapper) and is covered by
-`tests/test_release_bump.py`, which exercises it against a stubbed `gh` and
-local git remotes. `release.yml`'s `dry_run` input rehearses the release:
-version arithmetic and tag checks run and downstream jobs still execute,
-but nothing is committed, pushed, tagged, or released.
-
-`publish-ux-images.yml` accepts a `dry_run` dispatch input that rehearses
-the publish: the image builds into the local daemon (`push: false`,
-`load: true`) and the Trivy gate, SBOM chain, measurements, and smoke
-checks still run against the local tag, but nothing is pushed, `:latest`
-is not promoted, no attestation is stored, the digest-lock PR is not
-opened, and no SARIF reaches code scanning.
-
 SPDX SBOM generation prefers registry pulls (the local daemon under
 `dry_run`), uses runner temporary storage, and disables file metadata. The
 attested SBOM is package-level SPDX 2.3; file entries and relationships
 involving files are omitted to stay below 16 MiB. The full Syft SBOM is
 attached to the workflow run as a 90-day artifact.
+
+Release from a human-created stable tag after the version PR is merged. The publisher attests SHA-tagged candidates after their gates pass; only the approved production release promotes the confirmed digest. Installed plugins verify per-version metadata and development checkouts use existing locks.
