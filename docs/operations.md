@@ -1,5 +1,71 @@
 # Operations — UX-creator-agent
 
+## Release process
+
+Set up the `production` environment with at least one required reviewer,
+administrator bypass disabled, and exactly one deployment policy: tag
+`v*` (no branch policies).
+
+1. Check that `git ls-remote --exit-code --tags origin refs/tags/vX.Y.Z` returns
+   status 2 (no matching tag), then merge the version update through a PR.
+2. Wait for the main-branch publisher to pass all image gates and attest the
+   candidate. Push an unsigned `vX.Y.Z` tag on the verified main commit.
+3. After CI and installation smoke pass, approve the `production` deployment.
+   Publication rechecks the policy and the exact digest, refuses an existing
+   Release (including a draft), and never creates or moves the Git tag.
+4. Install from that Git tag as before. The launcher needs a recent GitHub CLI
+   (`gh`) and network access to verify the per-version Release metadata and
+   resolve the immutable `ux-tools` digest. The development lock is not a
+   fallback for tags that require versioned metadata.
+
+Default-branch installs, exact tag checkouts awaiting publication, and
+legacy releases can use the checked-in lock
+when both assets are absent and the version tag either lacks the verifier
+or has no public Release yet. Once a public Release exists for a tag
+containing the verifier, both assets are required. An exact tag checkout
+also requires the signed source commit to match its local HEAD. A partial upload,
+malformed metadata, failed signature, or network error stops execution
+rather than falling back. Neither path resolves a mutable `:latest` tag.
+
+Run the plugin launcher's `prewarm` command with Docker, network access, and
+a GitHub CLI that provides `gh attestation trusted-root`. It verifies the Release
+assets and pulls the immutable digest. Later commands can verify the cached
+signed assets with the cached GitHub trust roots and use the local image offline.
+Keep `gh` installed. To fetch and verify fresh metadata, remove the version's
+archive under `~/.cache/vibebb/verified-releases/VibeBB/UX-creator-agent/` and run `prewarm` online. A bad cache fails closed.
+
+The release job publishes the immutable version tag and signed GitHub Release.
+A separate protected job verifies the public metadata before moving `:latest`.
+If verification or promotion fails, use **Re-run failed jobs** on that run
+(or rerun **Verify published Release and promote latest** only). Approve its
+`production` deployment if prompted. Do not rerun successful publication:
+it refuses to modify the existing Release. A retry will not move `:latest`
+back to an older tag once GitHub designates a newer Release as latest.
+
+With a recent `gh` and a local checkout of the published tag, you can also
+diagnose verification without changing GitHub or GHCR:
+
+```bash
+PYTHONPATH=plugins/ux/scripts python3 - <<'PY'
+import subprocess
+from pathlib import Path
+
+from ux_release_image import IMAGE, resolve
+
+metadata = resolve(Path("plugins/ux/.plugin/plugin.json"))
+commit = subprocess.check_output(
+    ["git", "rev-parse", "HEAD"], encoding="utf-8"
+).strip()
+if metadata.commit != commit:
+    raise SystemExit("published metadata does not match the checked-out tag")
+print(f"{IMAGE}@{metadata.digest}")
+PY
+```
+
+Compare the printed digest with the candidate recorded by the release job.
+If verification still fails or the digest differs, leave that Release
+untouched and publish a fix on a new version tag.
+
 Release, dependency-update, and CI policy. Product documentation lives in
 the README and `docs/`; design decisions live in `docs/adr/`.
 
@@ -100,10 +166,8 @@ repo rules).
 ## Image publishing and the digest lock
 
 `docker/image-digests.json` and the per-skill `tools-image.json` files
-are written **only** by `publish-ux-images.yml` after a successful build,
-provenance attestation, smoke, and tools record. Existing pins created
-before provenance support remain usable without attestation metadata until
-the next successful publish:
+remain checked-in development pins. Publishing a candidate does not rewrite
+them. Older pins without provenance metadata remain usable:
 
 - `ux_launcher.py` and `run_in_locked_image.py` resolve the image from
   `$UX_TOOLS_IMAGE` or the digest lock; with neither resolvable they exit
@@ -113,8 +177,8 @@ the next successful publish:
   require the lock or `UX_TOOLS_IMAGE` and are skipped/fail loudly
   otherwise.
 - Published locks include the provenance attestation URL. The locked-image
-  check verifies it against the publisher workflow; existing pins without
-  provenance remain usable with a warning until the next successful publish.
+  check verifies it against the publisher workflow; older pins without
+  provenance remain usable with a warning.
 - Publish and locked-image smoke outputs are uploaded even when the smoke
   fails, so the gate report remains available for diagnosis.
 - Doctor (`--warn` at session start) reports the missing lock as a
@@ -122,47 +186,13 @@ the next successful publish:
 
 ## Release flow
 
-`release.yml` (manual dispatch, semver tag): verifies `plugin.json` /
-`pyproject.toml` versions match the tag, runs the standard stage, builds
-`dist/` artifacts (`ux-plugin-v*`, `ux-samples-v*`), and publishes the
-GitHub release. CHANGELOG `[Unreleased]` is folded into the versioned
-section by `scripts/bump_version.py`. Dispatching with `dry_run: true`
-exercises the same version computation, CI verification, install smoke,
-and artifact build while skipping the push/merge and `gh release create`
-— the way to rehearse the pipeline without cutting a release. The
-bump-version state machine — version resolution, tag check, direct push,
-and the self-approving + dispatched-checks + auto-merge fallback PR —
-lives in `scripts/release_bump.sh` (the workflow step is a thin wrapper)
-and is covered by `tests/test_release_bump.py` (stubbed `gh`, local git
-remotes).
-
 `publish-ux-images.yml` accepts a `dry_run` dispatch input that rehearses
 the publish: the ux-tools image builds into the local daemon and the
 Trivy gate, SBOM chain, measurements, and smoke checks still run against
-it, but nothing is pushed, promoted (`:latest`), attested, locked, or
-dispatched, and no SARIF reaches code scanning. The run summary lists
-every skipped step.
+it, but no image is pushed or attested, and no SARIF reaches code scanning.
+The run summary lists every skipped step.
 
 ## CI hygiene
-
-- `workflow-lint.yml` runs actionlint + zizmor on every workflow change.
-- `locked-image-check.yml` fails PRs that drift the Dockerfile/lock and
-  prewarms the pinned image through `ux_launcher.py` before running the
-  shipped authoring example.
-- `digest-lock-sweep.yml` retries merging stalled digest-lock PRs every 6
-  hours and dispatches post-merge verification (CI + locked image check)
-  on main after a successful merge, since a `GITHUB_TOKEN` merge does not
-  trigger the push workflows itself.
-- `check-dependency-updates.yml` reports stale or unknown pins; fetch
-  failures keep its tracking issue open.
-- `dependency-review.yml` requires the repository's **Dependency graph**
-  feature (Settings → Advanced Security); sibling repos copying this
-  workflow fail with "Dependency review is not supported on this
-  repository" until it is enabled.
-- `main-ci-failure-issue.yml` watches completed main runs of CI, Container
-  hardening audit, Dependency update check, Digest lock PR sweep, Locked
-  image check, PR branch cleanup, Publish ux images, Release, Scorecard,
-  and Workflow lint; `pr-branch-cleanup.yml` keeps the branch list clean.
 
 ## Launcher-side verification
 
@@ -253,10 +283,6 @@ they lapse.
 
 CI and image-publishing jobs use `step-security/harden-runner` in audit-only mode. It observes network egress without blocking requests; per-run insights are available in the GitHub Actions job summary.
 
-## Digest-lock PR verification
-
-The publisher dispatches `ci.yml` and `workflow-lint.yml` on the lock branch, then polls the authoritative required-check set for up to 15 minutes. Non-required failures do not block publishing; a concluded required-check failure or a PR closed without merge fails the job. A PR merged externally triggers the existing post-merge main workflows without waiting for their results. If required checks remain pending at the deadline, the publisher arms squash auto-merge with branch deletion and exits successfully so branch protection can complete the merge.
-
 SPDX generation prefers the GHCR registry source, writes temporary data under
 the runner's temporary directory, and disables file metadata. The publisher
 removes file entries and relationships involving files to produce the
@@ -292,18 +318,6 @@ failure — the leg does not silently revert to advisory.
 The following live in repository Settings rather than code; they are
 intentional for the solo-maintainer bot-merge workflow and are recorded
 here so audits do not re-flag them:
-
-- Branch protection does not require approving reviews, code owners, or
-  "apply to administrators": every merge is performed by automation
-  (digest-lock, version-bump, and Devin PRs), so required approvers would
-  only add friction to a pipeline that already gates on the required-check
-  set. OpenSSF Scorecard reports this as Branch-Protection 3 and
-  Code-Review 0; that is the recorded trade-off, not an oversight.
-- The Dependency graph must stay enabled for `dependency-review.yml` to
-  evaluate pull requests.
-- `release.yml` is dispatch-only; run it once with `dry_run=true` before
-  the first real release to rehearse bump, verify, and install-smoke
-  without creating a GitHub release.
 
 ## Dependency update sweep procedure
 

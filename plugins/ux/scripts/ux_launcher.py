@@ -46,7 +46,13 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, TypedDict, cast
+from typing import Any, NotRequired, TypedDict, cast
+
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+import ux_release_image  # noqa: E402
 
 _MODULES = {
     "mcp_server": "ux_creator.mcp_server",
@@ -63,6 +69,8 @@ _PUBLISH_FILE = ".github/workflows/publish-ux-images.yml"
 
 
 class ImagePin(TypedDict):
+    release_verified: NotRequired[bool]
+    release_commit: NotRequired[str]
     ref: str
     image: str | None
     digest: str | None
@@ -183,6 +191,29 @@ def _lock_entry_ref(lock_path: Path, key: str | None) -> ImagePin | None:
 
 
 def _image_from_lock(plugin_root: Path) -> ImagePin | None:
+    plugin_json = plugin_root / ".plugin/plugin.json"
+    repo_root = plugin_root.parent.parent
+    development = (repo_root / ".git").exists() and (
+        repo_root / "docker/ux-tools.Dockerfile"
+    ).is_file()
+    if plugin_json.is_file():
+        try:
+            image = (
+                ux_release_image.resolve_checkout(plugin_json, repo_root)
+                if development
+                else ux_release_image.resolve_if_released(plugin_json)
+            )
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            raise RuntimeError(f"cannot verify release image metadata: {exc}") from exc
+        if image is not None:
+            return {
+                "ref": f"{ux_release_image.IMAGE}@{image.digest}",
+                "image": ux_release_image.IMAGE,
+                "digest": image.digest,
+                "attestation": None,
+                "release_verified": True,
+                "release_commit": image.commit,
+            }
     pin = _lock_entry_ref(plugin_root / "tools-image.json", None)
     if pin:
         return pin
@@ -249,6 +280,8 @@ def _run_timed(
 
 
 def _verify_attestation(pin: ImagePin, *, override: bool) -> None:
+    if pin.get("release_verified", False):
+        return
     mode = _attestation_mode()
     if mode == "off":
         return
