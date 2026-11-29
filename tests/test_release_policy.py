@@ -226,8 +226,9 @@ def test_candidate_attestation_is_after_gates_and_release_is_tag_only() -> None:
     assert publish.index('gh attestation verify "$zip"') < publish.index("gh release create")
     assert "unset GH_TOKEN GITHUB_TOKEN" in publish
     assert publish.index("--publish-check") < publish.index("imagetools create")
-    assert publish.index("gh release create") < publish.index("metadata = resolve(")
-    assert publish.index("metadata = resolve(") < publish.index(':latest"')
+    assert publish.index("gh release create") < publish.index('git archive "$RELEASE_SHA"')
+    assert publish.index('git archive "$RELEASE_SHA"') < publish.index("pin = _image_from_lock(")
+    assert publish.index("pin = _image_from_lock(") < publish.index(':latest"')
 
 
 def test_production_policy_refuses_draft_on_later_api_page(tmp_path: Path) -> None:

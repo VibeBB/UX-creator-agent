@@ -231,16 +231,21 @@ jobs:
           IMAGE: ${{ needs.validate.outputs.image }}
           RELEASE_SHA: ${{ needs.validate.outputs.sha }}
         run: |
+          set -euo pipefail
           unset GH_TOKEN GITHUB_TOKEN
+          installed=$(mktemp -d)
+          trap 'rm -rf "$installed"' EXIT
+          git archive "$RELEASE_SHA" plugins/ux | tar -x -C "$installed"
+          cd "$installed"
           PYTHONPATH=plugins/ux/scripts python3 - <<'PY'
           import os
           from pathlib import Path
 
-          from ux_release_image import IMAGE, resolve
+          from ux_launcher import _image_from_lock
 
-          metadata = resolve(Path("plugins/ux/.plugin/plugin.json"))
-          if f"{IMAGE}@{metadata.digest}" != os.environ["IMAGE"] or metadata.commit != os.environ["RELEASE_SHA"]:
-              raise SystemExit("published image metadata does not match the exact release candidate")
+          pin = _image_from_lock(Path("plugins/ux").resolve())
+          if pin is None or not pin.get("release_verified") or pin["ref"] != os.environ["IMAGE"]:
+              raise SystemExit("installed launcher did not select the verified release candidate")
           PY
       - name: Promote latest only after the published Release verifies
         env:
