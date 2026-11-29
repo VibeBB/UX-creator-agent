@@ -18,6 +18,7 @@ INPUTS = (
     "docker/**",
     ".dockerignore",
     ".trivyignore",
+    "scripts/trivy_findings.py",
     "src/**",
     "plugins/ux/**",
     "examples/**",
