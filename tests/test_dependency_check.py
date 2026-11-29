@@ -160,7 +160,7 @@ def test_aquasecurity_version_inputs_stays_inside_the_step():
 def test_workflow_tool_pins_reads_direct_download_and_trivy_inputs():
     def fetch_json(url: str):
         assert "zizmor" in url
-        return {"info": {"version": "1.32.0"}}
+        return {"info": {"version": "1.33.1"}}
 
     def tags(url: str) -> list[str]:
         return {"rhysd/actionlint": ["v1.7.12"], "aquasecurity/trivy": ["v0.76.2"]}[
@@ -173,8 +173,8 @@ def test_workflow_tool_pins_reads_direct_download_and_trivy_inputs():
     }
     wheel = statuses["zizmor (wheel)"]
     assert wheel.surface == "workflow-pin"
-    assert wheel.current == "1.32.0"
-    assert wheel.latest == "1.32.0"
+    assert wheel.current == "1.33.1"
+    assert wheel.latest == "1.33.1"
     assert wheel.outdated is False
     assert wheel.source == "workflow-lint.yml"
     tarball = statuses["actionlint (tarball)"]
