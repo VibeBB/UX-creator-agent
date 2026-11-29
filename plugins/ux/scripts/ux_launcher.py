@@ -70,6 +70,7 @@ _PUBLISH_FILE = ".github/workflows/publish-ux-images.yml"
 
 class ImagePin(TypedDict):
     release_verified: NotRequired[bool]
+    release_commit: NotRequired[str]
     ref: str
     image: str | None
     digest: str | None
@@ -211,6 +212,7 @@ def _image_from_lock(plugin_root: Path) -> ImagePin | None:
                 "digest": image.digest,
                 "attestation": None,
                 "release_verified": True,
+                "release_commit": image.commit,
             }
     pin = _lock_entry_ref(plugin_root / "tools-image.json", None)
     if pin:

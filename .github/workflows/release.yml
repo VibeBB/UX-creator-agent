@@ -244,7 +244,10 @@ jobs:
           from ux_launcher import _image_from_lock
 
           pin = _image_from_lock(Path("plugins/ux").resolve())
-          if pin is None or not pin.get("release_verified") or pin["ref"] != os.environ["IMAGE"]:
+          if (
+              pin is None or not pin.get("release_verified")
+              or pin["ref"] != os.environ["IMAGE"] or pin.get("release_commit") != os.environ["RELEASE_SHA"]
+          ):
               raise SystemExit("installed launcher did not select the verified release candidate")
           PY
       - name: Promote latest only after the published Release verifies
