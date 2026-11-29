@@ -1,12 +1,12 @@
-ARG UV_VERSION=0.13.9
-ARG UV_DIGEST=sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d
+ARG UV_VERSION=0.13.10
+ARG UV_DIGEST=sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
 FROM ghcr.io/astral-sh/uv:${UV_VERSION}@${UV_DIGEST} AS uv
 
 # ruby:4.0.7-slim-trixie — Debian 13 with Ruby 4.0.7 (YJIT+ZJIT).
 FROM ruby:4.0.10-slim-trixie@sha256:a4b3e62bfe56bd267a3aeacc1b89aea96be919faa0c7d77c6346e2ac14f6c175
 
 ARG DEBIAN_FRONTEND=noninteractive
-ARG UV_VERSION=0.13.9
+ARG UV_VERSION=0.13.10
 ARG IMAGE_REVISION=unknown
 ARG SEMERU_JRE_VERSION=27.0.1.0
 ARG SEMERU_JRE_SHA256=484ca80a21a1e967889c39d66c1b8dac518ca08070d6e1a2829e3411df4c36f1
@@ -28,9 +28,9 @@ ARG UNDICI_SHA256=29c4b8e0b2d86cb8795571c1959012ce057a14ecfd34858335f47c31e770a0
 ARG MERMAID_CLI_VERSION=12.2.0
 # sha256 of https://registry.npmjs.org/@mermaid-js/mermaid-cli/-/mermaid-cli-12.2.0.tgz
 ARG MERMAID_CLI_SHA256=5aea6d89f3c54cfdff969430e1bcdc0212459806d74fd450d4a36d3144869a3b
-ARG RUBOCOP_VERSION=1.92.3
+ARG RUBOCOP_VERSION=1.93.0
 ARG MINITEST_VERSION=6.1.0
-ARG JSON_VERSION=3.1.0
+ARG JSON_VERSION=3.2.0
 
 # Fail the build when the left side of a verification pipe (curl|sha256sum)
 # breaks instead of silently passing the right side.
@@ -251,7 +251,7 @@ COPY docker/puppeteer-config.json /opt/ux/docker/puppeteer-config.json
 
 WORKDIR /opt/ux
 
-RUN uv export --frozen --no-dev --no-emit-project --format requirements-txt \
+RUN uv export --frozen --no-dev --no-group sdk-check --no-emit-project --format requirements-txt \
         --output-file /tmp/ux-requirements.txt \
     && uv pip install --python /opt/ux/.venv/bin/python \
         --requirement /tmp/ux-requirements.txt \
