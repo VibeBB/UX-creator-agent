@@ -146,10 +146,8 @@ repo rules).
 ## Image publishing and the digest lock
 
 `docker/image-digests.json` and the per-skill `tools-image.json` files
-are written **only** by `publish-ux-images.yml` after a successful build,
-provenance attestation, smoke, and tools record. Existing pins created
-before provenance support remain usable without attestation metadata until
-the next successful publish:
+remain checked-in development pins. Publishing a candidate does not rewrite
+them. Older pins without provenance metadata remain usable:
 
 - `ux_launcher.py` and `run_in_locked_image.py` resolve the image from
   `$UX_TOOLS_IMAGE` or the digest lock; with neither resolvable they exit
@@ -159,8 +157,8 @@ the next successful publish:
   require the lock or `UX_TOOLS_IMAGE` and are skipped/fail loudly
   otherwise.
 - Published locks include the provenance attestation URL. The locked-image
-  check verifies it against the publisher workflow; existing pins without
-  provenance remain usable with a warning until the next successful publish.
+  check verifies it against the publisher workflow; older pins without
+  provenance remain usable with a warning.
 - Publish and locked-image smoke outputs are uploaded even when the smoke
   fails, so the gate report remains available for diagnosis.
 - Doctor (`--warn` at session start) reports the missing lock as a
@@ -171,9 +169,8 @@ the next successful publish:
 `publish-ux-images.yml` accepts a `dry_run` dispatch input that rehearses
 the publish: the ux-tools image builds into the local daemon and the
 Trivy gate, SBOM chain, measurements, and smoke checks still run against
-it, but nothing is pushed, promoted (`:latest`), attested, locked, or
-dispatched, and no SARIF reaches code scanning. The run summary lists
-every skipped step.
+it, but no image is pushed or attested, and no SARIF reaches code scanning.
+The run summary lists every skipped step.
 
 ## CI hygiene
 
