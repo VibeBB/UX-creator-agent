@@ -251,7 +251,7 @@ COPY docker/puppeteer-config.json /opt/ux/docker/puppeteer-config.json
 
 WORKDIR /opt/ux
 
-RUN uv export --frozen --no-dev --no-emit-project --format requirements-txt \
+RUN uv export --frozen --no-dev --no-group sdk-check --no-emit-project --format requirements-txt \
         --output-file /tmp/ux-requirements.txt \
     && uv pip install --python /opt/ux/.venv/bin/python \
         --requirement /tmp/ux-requirements.txt \

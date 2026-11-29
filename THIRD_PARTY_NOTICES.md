@@ -21,11 +21,11 @@ import-linked into `ux_creator` (per ADR-0004).
 | brace-expansion (npm vendored patch) | `5.0.12` sha256-pinned registry tarball → `/usr/local/lib/node_modules/npm/node_modules` | MIT | Publish-gate fix for npm's vendored copy |
 | undici (npm vendored patch) | `6.29.1` sha256-pinned registry tarball → `/usr/local/lib/node_modules/npm/node_modules` | MIT | Publish-gate fix for npm's vendored copy |
 | mruby | `4.0.0` sha256-pinned tarball → `/opt/mruby` | MIT | `mruby`/`mrbc` for firmware-side UX checks |
-| rubocop | `gem rubocop:1.92.3` | MIT | Ruby linter |
+| rubocop | `gem rubocop:1.93.0` | MIT | Ruby linter |
 | minitest | `gem minitest:6.1.0` | MIT | Ruby test framework |
 | pydantic | `>=2` via `uv.lock` | MIT | Contract models |
 | mcp | `>=1.29,<2` via `uv.lock` | MIT | MCP server SDK |
-| openhands-sdk / openhands-tools | `1.64.1` (sdk-check group) | MIT | CI plugin-load verification only |
+| openhands-sdk / openhands-tools | `1.64.1` (sdk-check group) | MIT | Plugin-load verification only; explicitly excluded from the tools image export |
 | fonts-ipafont / fonts-noto-cjk | Debian packages | IPA Font License / SIL OFL-1.1 | CJK glyphs in rendered SVG/PNG |
 
 ## Sources recorded in the image
@@ -35,3 +35,10 @@ manual install (semeru-jre, plantuml, mruby, node); apt/npm/gem components
 carry their own metadata. Any addition to `docker/ux-tools.Dockerfile`
 must add a row here and a license check in the build smoke where
 practical.
+
+## Workflow security lint tools
+
+- zizmor 1.33.1: MIT; downloaded as the pinned PyPI wheel by workflow lint and
+  run unmodified against `.github/workflows`.
+- actionlint 1.7.12: MIT; downloaded as the pinned release tarball by workflow
+  lint and run unmodified against `.github/workflows`.
