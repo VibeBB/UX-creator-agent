@@ -84,7 +84,7 @@ service blueprints, statecharts, QCD — and projects them into diagrams
   + git.
 - Image contents are pinned in `docker/ux-tools.Dockerfile` and locked by
   `docker/image-digests.json` + `plugins/ux/skills/*/tools-image.json`
-  (written by the publish workflow).
+  for development checkouts.
 - Never run mmdc/plantuml/mrbc on the host inside CI — run them in the
   image.
 
