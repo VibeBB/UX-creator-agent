@@ -237,6 +237,12 @@ def test_candidate_attestation_is_after_gates_and_release_is_tag_only() -> None:
     assert publish.index('gh attestation verify "$zip"') < publish.index("gh release create")
     assert "unset GH_TOKEN GITHUB_TOKEN" in publish
     assert publish.index("--publish-check") < publish.index("imagetools create")
+    release_write, promotion = publish.split("\n  promote_latest:", 1)
+    assert ':latest"' not in release_write
+    assert "needs: [validate, publish]" in promotion
+    assert "environment: production" in promotion
+    assert "contents: write" not in promotion
+    assert promotion.index("/releases/latest") < promotion.index(':latest"')
     assert publish.index("gh release create") < publish.index('git archive "$RELEASE_SHA"')
     assert publish.index('git archive "$RELEASE_SHA"') < publish.index("pin = _image_from_lock(")
     assert publish.index("pin = _image_from_lock(") < publish.index(':latest"')
