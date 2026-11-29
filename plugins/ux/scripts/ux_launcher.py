@@ -195,9 +195,13 @@ def _image_from_lock(plugin_root: Path) -> ImagePin | None:
     development = (repo_root / ".git").exists() and (
         repo_root / "docker/ux-tools.Dockerfile"
     ).is_file()
-    if plugin_json.is_file() and not development:
+    if plugin_json.is_file():
         try:
-            image = ux_release_image.resolve_if_released(plugin_json)
+            image = (
+                ux_release_image.resolve_checkout(plugin_json, repo_root)
+                if development
+                else ux_release_image.resolve_if_released(plugin_json)
+            )
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             raise RuntimeError(f"cannot verify release image metadata: {exc}") from exc
         if image is not None:
