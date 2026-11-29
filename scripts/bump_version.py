@@ -1,7 +1,7 @@
 """Bump the ux plugin version across every version-bearing file.
 
-Updates plugins/ux/.plugin/plugin.json, pyproject.toml, the SKILL.md
-frontmatter lines and the ux-creator-agent package entry in uv.lock.
+Updates plugins/ux/.plugin/plugin.json, pyproject.toml, the package version,
+SKILL.md frontmatter lines and the ux-creator-agent package entry in uv.lock.
 Fails closed if the source files disagree on the current version.
 """
 
@@ -19,6 +19,7 @@ SKILLS_DIR = Path("plugins/ux/skills")
 _BASE_PATTERNS = {
     PLUGIN_VERSION_FILE: re.compile(r'"version":\s*"([^"]+)"'),
     "pyproject.toml": re.compile(r'(?m)^version = "([^"]+)"'),
+    "src/ux_creator/__init__.py": re.compile(r'(?m)^__version__ = "([^"]+)"'),
 }
 
 UV_LOCK = "uv.lock"

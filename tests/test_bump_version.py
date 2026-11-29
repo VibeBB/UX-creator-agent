@@ -28,6 +28,11 @@ def _make_repo(tmp_path: Path, version: str = "0.1.0") -> Path:
         '[tool.ruff]\ntarget-version = "py312"\n',
         encoding="utf-8",
     )
+    (tmp_path / "src/ux_creator").mkdir(parents=True)
+    (tmp_path / "src/ux_creator/__init__.py").write_text(
+        f'__version__ = "{version}"\n',
+        encoding="utf-8",
+    )
     for skill in ("ux-workflow", "ux-producer"):
         skill_dir = tmp_path / f"plugins/ux/skills/{skill}"
         skill_dir.mkdir(parents=True)
@@ -57,6 +62,7 @@ def _versions(tmp_path: Path) -> list[str]:
     skill_files = sorted((tmp_path / "plugins/ux/skills").glob("*/SKILL.md"))
     files = [
         *BASE_FILES[:2],
+        "src/ux_creator/__init__.py",
         *(path.relative_to(tmp_path).as_posix() for path in skill_files),
         "uv.lock",
     ]
@@ -67,6 +73,8 @@ def _versions(tmp_path: Path) -> list[str]:
             m = re.search(r'"version": "([^"]+)"', text)
         elif rel == "pyproject.toml":
             m = re.search(r'(?m)^version = "([^"]+)"', text)
+        elif rel == "src/ux_creator/__init__.py":
+            m = re.search(r'__version__ = "([^"]+)"', text)
         elif rel == "uv.lock":
             m = re.search(r'name = "ux-creator-agent"\nversion = "([^"]+)"', text)
         else:
