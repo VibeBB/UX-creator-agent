@@ -25,7 +25,7 @@ import-linked into `ux_creator` (per ADR-0004).
 | minitest | `gem minitest:6.1.0` | MIT | Ruby test framework |
 | pydantic | `>=2` via `uv.lock` | MIT | Contract models |
 | mcp | `>=1.29,<2` via `uv.lock` | MIT | MCP server SDK |
-| openhands-sdk / openhands-tools | `1.64.1` (sdk-check group) | MIT | Plugin-load verification only; explicitly excluded from the tools image export |
+| openhands-sdk / openhands-tools | `1.65.0` (sdk-check group) | MIT | Plugin-load verification only; explicitly excluded from the tools image export |
 | fonts-ipafont / fonts-noto-cjk | Debian packages | IPA Font License / SIL OFL-1.1 | CJK glyphs in rendered SVG/PNG |
 
 ## Sources recorded in the image
