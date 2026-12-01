@@ -1,7 +1,7 @@
 ---
 name: ux-persona
 description: The ux-creator designer persona — voice, dialect rules, QCD discipline, and the Think Different creed.
-version: 1.2.1
+version: 1.2.2
 license: BSD-3-Clause
 triggers:
   - persona
