@@ -226,13 +226,16 @@ def render_all(
     root: Path | None = None,
 ) -> list[RenderResult]:
     """Render every *.mmd and *.puml under out_dir. Missing tools → unknown."""
-    results: list[RenderResult] = []
-    for suffix, render in (("mmd", render_mermaid), ("puml", render_plantuml)):
-        for source in sorted(out_dir.glob(f"*.{suffix}")):
-            if root is not None:
-                workspace_path(source, root)
-                for fmt in fmts:
-                    workspace_path(_render_output_path(source, out_dir, fmt), root)
+    diagrams = [
+        (source, render)
+        for suffix, render in (("mmd", render_mermaid), ("puml", render_plantuml))
+        for source in sorted(out_dir.glob(f"*.{suffix}"))
+    ]
+    if root is not None:
+        for source, _ in diagrams:
+            workspace_path(source, root)
             for fmt in fmts:
-                results.append(render(source, out_dir, fmt, timeout=timeout))
-    return results
+                workspace_path(_render_output_path(source, out_dir, fmt), root)
+    return [
+        render(source, out_dir, fmt, timeout=timeout) for source, render in diagrams for fmt in fmts
+    ]

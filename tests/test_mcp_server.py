@@ -112,6 +112,11 @@ def test_ux_render_checks_only_its_sources_and_destinations(
     assert isinstance(safe, types.CallToolResult)
     assert not safe.is_error
 
+    def unexpected_render(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("no renderer should run before all paths are validated")
+
+    monkeypatch.setattr("ux_creator.render.render_mermaid", unexpected_render)
+    (diagrams / "earlier.mmd").write_text("flowchart TD", encoding="utf-8")
     (diagrams / "flow.mmd").write_text("flowchart TD", encoding="utf-8")
     (diagrams / "flow.svg").symlink_to(tmp_path / "outside.svg")
     result = asyncio.run(_call_tool("ux_render", arguments))
