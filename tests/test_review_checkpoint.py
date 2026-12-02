@@ -163,6 +163,7 @@ def test_current_review_keeps_prior_original_debt_after_auxiliary_replacement(
                 mcp_server.types.CallToolRequestParams(
                     name="ux_render",
                     arguments={
+                        "workspace": str(workspace),
                         "dir": ".",
                         "image_details": [
                             {"path": tile_name, "parents": ["diagram.png"], "operation": "tile"}
@@ -590,7 +591,12 @@ def test_cli_mcp_and_non_idempotent_annotation(
     result = asyncio.run(
         mcp_server.dispatch_tool(
             "ux_review_checkpoint",
-            {"action": "start", "checkpoint_id": "test", "session_id": "coordinator"},
+            {
+                "action": "start",
+                "checkpoint_id": "test",
+                "session_id": "coordinator",
+                "workspace": str(workspace),
+            },
         )
     )
     assert isinstance(result, dict) and result["status"] == "running"

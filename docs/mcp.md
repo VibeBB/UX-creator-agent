@@ -5,6 +5,12 @@ descriptions are defined in `src/ux_creator/mcp_server.py`. All tools reject
 unknown input keys. Paths are workspace-relative where the operation accepts a
 workspace; the server validates paths before reading or writing.
 
+All writing tools, VRP tools, checkpoint tools, and the gate, delegate,
+review-reconcile, change-check, and liaison-status tools
+require `workspace`: the absolute path of the selected conversation
+workspace within the tools mount. Relative paths for these tools are
+resolved inside that workspace.
+
 | Tool | Inputs | Reads and writes | Result |
 | --- | --- | --- | --- |
 | `ux_work_checkpoint` | `action`, `checkpoint_id`, coordinator `session_id`; create source/steps/budget, collect step/attempt/child IDs, or pause reason. | Pins workspace inputs, validates design/SLP evidence, maintains `observations/ux/work-checkpoints/`. | Finite step/attempt state and fresh native-task brief; execution and acceptance stay unknown. |
@@ -12,29 +18,29 @@ workspace; the server validates paths before reading or writing.
 | `ux_record_decision` | VRP decision fields: `id`, `stage`, `question`, `principles`, `options`, `chosen`, `rationale`, `risks`, `revisit_when`, and `evidence`; optional assumptions/unknowns/decided_by. | Reads and hashes cited workspace evidence; appends to `observations/ux/decisions.jsonl`. | `verdict`, log path, validated event. |
 | `ux_record_impression` | `stage`, artifact paths, and long-form `impression`. | Reads and hashes artifact files/directories; appends to the stage-impression log. | `verdict`, log path, event. |
 | `ux_record_vision_review` | Image path or source event ID, model, checklist, findings, and impression. | Reads and hashes an image when supplied; appends to the vision-review log. | `verdict`, log path, event. |
-| `ux_records_status` | No arguments. | Reads VRP logs and the latest stop-hook status. | Counts by record kind and `last_stop`; informational only. |
+| `ux_records_status` | `workspace`. | Reads VRP logs and the latest stop-hook status. | Counts by record kind and `last_stop`; informational only. |
 | `ux_record_reconcile` | `ReconcileInput`: image path and the primary/blind(/tiebreak) event ids. | Appends to `reconciles.jsonl`. | Deterministic agreement of independent vision reviews; a round-2 split is `unresolved` (unknown). |
 | `ux_record_insight` | `InsightStatusInput`: insight ref, status, gate/decision refs, reason. | Appends to `insights.jsonl`. | Adopted needs a gate pass and a decision; rejected insights need `revisits` and new evidence. |
 | `ux_record_song_receipt` | `SongReceiptInput`: song path and sha256, feeling, look-again flag. | Appends to `song-receipts.jsonl`. | Receipt for a bard song; never feeds a gate and never asks for another song. |
 | `ux_record_read` | `ReadInput`: sister artifact path and producer. | Appends to `reads.jsonl`. | Resolves sister impressions bound to those bytes; the next impression must answer each ref. |
-| `ux_records_digest` | No arguments. | Reads every `observations/*` log. | Family-wide integrity, open concerns, disputes, unanswered reads, insights, review splits and songs. |
-| `ux_records_escalate` | No arguments. | Reads every `observations/*` log through the digest. | Draft `requests[]` (`target`, `requested_changes`, `upstream`) and `ecr_candidates[]` from unresolved error-level concerns; advisory, writes nothing. `production.error_concerns` stays `unknown` until they are resolved. |
-| `ux_records_hub` | No arguments. | Reads every `observations/*` log through the digest. | Per-sister concern/dispute/read/insight/review-split counts, concern cycles between sisters, undelivered songs; `status` is `clear` or `attention`, advisory only. |
+| `ux_records_digest` | `workspace`. | Reads every `observations/*` log. | Family-wide integrity, open concerns, disputes, unanswered reads, insights, review splits and songs. |
+| `ux_records_escalate` | `workspace`. | Reads every `observations/*` log through the digest. | Draft `requests[]` (`target`, `requested_changes`, `upstream`) and `ecr_candidates[]` from unresolved error-level concerns; advisory, writes nothing. `production.error_concerns` stays `unknown` until they are resolved. |
+| `ux_records_hub` | `workspace`. | Reads every `observations/*` log through the digest. | Per-sister concern/dispute/read/insight/review-split counts, concern cycles between sisters, undelivered songs; `status` is `clear` or `attention`, advisory only. |
 | `ux_records_search` | Optional query, system, kind, stage, artifact, severity, open_only, limit. | Reads every intact plugin log. | Keyword search over sister impressions; broken logs are listed separately. |
 | `ux_doctor` | No arguments. | Probes the local environment. | Tool readiness checks. |
 | `ux_validate_contract` | `contract` JSON object. | Validates in memory; no file write. | `verdict: pass` or `fail` and stage/detail. |
-| `ux_gates` | Required `contract_path`; optional `workspace`. | Reads the contract and referenced workspace evidence. | Gate checks, verdict, and summary. |
-| `ux_author` | Required `contract_path`, `out_dir`; optional `workspace`, `liaison_dir`, `render`. | Reads the contract and selected workspace evidence; writes projections, provenance, report, and optional images. | Gate/report payload; rendering may also return image content blocks. |
+| `ux_gates` | `contract_path`, `workspace`. | Reads the contract and referenced workspace evidence. | Gate checks, verdict, and summary. |
+| `ux_author` | `contract_path`, `out_dir`, `workspace`; optional `liaison_dir`, `render`. | Reads the contract and selected workspace evidence; writes projections, provenance, report, and optional images. | Gate/report payload; rendering may also return image content blocks. |
 | `ux_from_ruby` | `source` and output path `out`. | Executes the UX Ruby DSL through the bridge; writes validated contract JSON. | `verdict`, stage, output contract path. |
 | `ux_import` | `contract_path`, `system` (`circuit`, `mech`, `wire`, `bard`, or `csv`), and `file`. | Reads source; updates authored contract import provenance. | `verdict` and imported references. |
-| `ux_request` | Required contract, request ID, target, stage, risk, purpose, changes, deliverables, and acceptance; optional rationale, input paths, dependencies, workspace, liaison directory, and `replace`. | Reads and hashes inputs; writes a request only if absent, identical, or explicitly replaced. | Request path and deterministic `delegate` brief. |
-| `ux_delegate` | Required `request_id`; optional `workspace` and `liaison_dir`. | Reads and validates the request. | Request path and task-tool brief. |
-| `ux_propose` | `contract_path`, `proposals_path`, and `out_dir`. | Reads contract/proposals; writes triage and eligible v2 requests. | Written paths and IDs held from automatic sending. |
+| `ux_request` | Required contract, request ID, target, stage, risk, purpose, changes, deliverables, acceptance, and `workspace`; optional rationale, input paths, dependencies, liaison directory, and `replace`. | Reads and hashes inputs; writes a request only if absent, identical, or explicitly replaced. | Request path and deterministic `delegate` brief. |
+| `ux_delegate` | `request_id`, `workspace`; optional `liaison_dir`. | Reads and validates the request. | Request path and task-tool brief. |
+| `ux_propose` | `contract_path`, `proposals_path`, `out_dir`, and `workspace`. | Reads contract/proposals; writes triage and eligible v2 requests. | Written paths and IDs held from automatic sending. |
 | `ux_mruby_check` | `source` path. | Runs the pinned mruby syntax checker. | `verdict` and detail; missing tool is a failure, not an assumed pass. |
-| `ux_review_reconcile` | `contract_path`, `out_dir`; optional `workspace`. | Reads contract, gates, and review advisory files. | Reconciled findings and malformed paths; findings do not change the gate verdict. |
-| `ux_produce` | `plan_path`, `out_dir`; optional workspace, liaison directory, and `render`. | Reads the plan, contract, liaison responses, and workspace evidence; writes production status/projections and optional renders. | Production checks, hashed plan, written paths, and optional render results. |
-| `ux_change_check` | Required `eco_path`; optional `workspace`. | Reads the ECO, its pinned ECR, changed files, gate reports and every workspace JSON pin. | Closure checks (`eco.*`, `dr.*`) and verdict. |
-| `ux_liaison_status` | Optional `workspace`, `liaison_dir`, and `attach_images`. | Reads requests, responses, referenced inputs/artifacts, and VRP event references. | Entries, seven-state summary, malformed/orphan files; optional image content. |
+| `ux_review_reconcile` | `contract_path`, `out_dir`, `workspace`. | Reads contract, gates, and review advisory files. | Reconciled findings and malformed paths; findings do not change the gate verdict. |
+| `ux_produce` | `plan_path`, `out_dir`, `workspace`; optional liaison directory and `render`. | Reads the plan, contract, liaison responses, and workspace evidence; writes production status/projections and optional renders. | Production checks, hashed plan, written paths, and optional render results. |
+| `ux_change_check` | `eco_path`, `workspace`. | Reads the ECO, its pinned ECR, changed files, gate reports and every workspace JSON pin. | Closure checks (`eco.*`, `dr.*`) and verdict. |
+| `ux_liaison_status` | `workspace`; optional `liaison_dir` and `attach_images`. | Reads requests, responses, referenced inputs/artifacts, and VRP event references. | Entries, seven-state summary, malformed/orphan files; optional image content. |
 | `ux_intake_reconcile` | `contract_path` and `out_dir`. | Reads contract and intake advisory files. | Declared, undeclared, unobserved, mismatched touchpoints, and malformed paths. |
 | `ux_render` | `dir`. | Reads top-level Mermaid and PlantUML sources; writes SVG/PNG files. | Per-render status; image content blocks for successful renders. |
 
