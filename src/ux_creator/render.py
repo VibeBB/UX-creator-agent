@@ -219,14 +219,20 @@ def render_plantuml(
 
 
 def render_all(
-    out_dir: Path, fmts: Sequence[str] = ("svg", "png"), timeout: int = 60
+    out_dir: Path,
+    fmts: Sequence[str] = ("svg", "png"),
+    timeout: int = 60,
+    *,
+    root: Path | None = None,
 ) -> list[RenderResult]:
     """Render every *.mmd and *.puml under out_dir. Missing tools → unknown."""
     results: list[RenderResult] = []
-    for source in sorted(out_dir.glob("*.mmd")):
-        for fmt in fmts:
-            results.append(render_mermaid(source, out_dir, fmt, timeout=timeout))
-    for source in sorted(out_dir.glob("*.puml")):
-        for fmt in fmts:
-            results.append(render_plantuml(source, out_dir, fmt, timeout=timeout))
+    for suffix, render in (("mmd", render_mermaid), ("puml", render_plantuml)):
+        for source in sorted(out_dir.glob(f"*.{suffix}")):
+            if root is not None:
+                workspace_path(source, root)
+                for fmt in fmts:
+                    workspace_path(_render_output_path(source, out_dir, fmt), root)
+            for fmt in fmts:
+                results.append(render(source, out_dir, fmt, timeout=timeout))
     return results

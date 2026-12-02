@@ -100,6 +100,26 @@ def test_path_escape_is_a_transport_error(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert "outside the workspace" in payload["detail"]
 
 
+def test_ux_render_checks_only_its_sources_and_destinations(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
+    diagrams = tmp_path / "diagrams"
+    diagrams.mkdir()
+    (diagrams / "unrelated").symlink_to(tmp_path, target_is_directory=True)
+    arguments = {"workspace": str(tmp_path), "dir": "diagrams"}
+    safe = asyncio.run(_call_tool("ux_render", arguments))
+    assert isinstance(safe, types.CallToolResult)
+    assert not safe.is_error
+
+    (diagrams / "flow.mmd").write_text("flowchart TD", encoding="utf-8")
+    (diagrams / "flow.svg").symlink_to(tmp_path / "outside.svg")
+    result = asyncio.run(_call_tool("ux_render", arguments))
+    assert isinstance(result, types.CallToolResult)
+    assert result.is_error
+    assert "symlink" in _payload(result)["detail"]
+
+
 def test_record_tools_are_declared_append_only() -> None:
     tools = {tool.name: tool for tool in mcp_server.tool_specs()}
     append_tools = {

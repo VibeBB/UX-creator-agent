@@ -824,8 +824,7 @@ async def dispatch_tool(
     if name == "ux_render":
         root = _workspace_arg(arguments)
         directory = workspace_path(arguments["dir"], root)
-        reject_symlinks(directory)
-        results = render_all(directory, fmts=("svg", "png"))
+        results = render_all(directory, fmts=("svg", "png"), root=root)
         results = with_image_details(
             results,
             [ImageDetail.model_validate(d) for d in arguments.get("image_details", [])],
