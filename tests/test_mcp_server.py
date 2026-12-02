@@ -70,8 +70,8 @@ def test_extra_property_is_a_validation_error() -> None:
     assert "Input validation error" in content[0].text
 
 
-def test_wrong_argument_type_is_a_validation_error() -> None:
-    result = asyncio.run(_call_tool("ux_render", {"dir": 42}))
+def test_wrong_argument_type_is_a_validation_error(tmp_path: Path) -> None:
+    result = asyncio.run(_call_tool("ux_render", {"workspace": str(tmp_path), "dir": 42}))
     assert isinstance(result, types.CallToolResult)
     assert result.is_error is True
     content = result.content
@@ -92,12 +92,37 @@ def test_gate_validation_failure_is_not_a_transport_error() -> None:
 
 def test_path_escape_is_a_transport_error(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
-    result = asyncio.run(_call_tool("ux_render", {"dir": "../outside"}))
+    result = asyncio.run(_call_tool("ux_render", {"workspace": str(tmp_path), "dir": "../outside"}))
     assert isinstance(result, types.CallToolResult)
     assert result.is_error is True
     payload = _payload(result)
     assert payload["error_type"] == "ValueError"
     assert "outside the workspace" in payload["detail"]
+
+
+def test_ux_render_checks_only_its_sources_and_destinations(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
+    diagrams = tmp_path / "diagrams"
+    diagrams.mkdir()
+    (diagrams / "unrelated").symlink_to(tmp_path, target_is_directory=True)
+    arguments = {"workspace": str(tmp_path), "dir": "diagrams"}
+    safe = asyncio.run(_call_tool("ux_render", arguments))
+    assert isinstance(safe, types.CallToolResult)
+    assert not safe.is_error
+
+    def unexpected_render(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("no renderer should run before all paths are validated")
+
+    monkeypatch.setattr("ux_creator.render.render_mermaid", unexpected_render)
+    (diagrams / "earlier.mmd").write_text("flowchart TD", encoding="utf-8")
+    (diagrams / "flow.mmd").write_text("flowchart TD", encoding="utf-8")
+    (diagrams / "flow.svg").symlink_to(tmp_path / "outside.svg")
+    result = asyncio.run(_call_tool("ux_render", arguments))
+    assert isinstance(result, types.CallToolResult)
+    assert result.is_error
+    assert "symlink" in _payload(result)["detail"]
 
 
 def test_record_tools_are_declared_append_only() -> None:
@@ -134,8 +159,9 @@ def test_mcp_tools_have_explicit_descriptions() -> None:
         assert tool.description.strip() != tool.name.replace("_", " ")
 
 
+@pytest.mark.parametrize("linked_request_target", [False, True])
 def test_mcp_request_and_delegate_round_trip(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, linked_request_target: bool
 ) -> None:
     monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
     contract_path = tmp_path / "smart-kettle.ux.json"
@@ -144,6 +170,12 @@ def test_mcp_request_and_delegate_round_trip(
             Path(__file__).resolve().parents[1] / "examples/smart-kettle/smart-kettle.ux.json"
         ).read_bytes()
     )
+    if linked_request_target:
+        liaison_dir = tmp_path / "liaison"
+        liaison_dir.mkdir()
+        (liaison_dir / "circuit-request.ux-request.json").symlink_to(
+            tmp_path.parent / "outside-request.json"
+        )
     request = _dispatch_payload(
         "ux_request",
         {
@@ -161,6 +193,12 @@ def test_mcp_request_and_delegate_round_trip(
             "liaison_dir": "liaison",
         },
     )
+    if linked_request_target:
+        assert request["verdict"] == "fail"
+        assert "symlink" in request["detail"]
+        assert (tmp_path / "liaison/circuit-request.ux-request.json").is_symlink()
+        assert not (tmp_path.parent / "outside-request.json").exists()
+        return
     assert request["verdict"] == "pass"
     delegated = _dispatch_payload(
         "ux_delegate",
@@ -182,5 +220,59 @@ def test_records_status_mcp_tool_uses_current_workspace(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
-    payload = _dispatch_payload("ux_records_status", {})
-    assert payload["records_dir"] == str(tmp_path / "observations" / "ux")
+    selected = tmp_path / "selected"
+    selected.mkdir()
+    with pytest.raises(ValueError, match="workspace must be the absolute path"):
+        _dispatch_payload("ux_records_status", {})
+    payload = _dispatch_payload("ux_records_status", {"workspace": str(selected)})
+    assert payload["records_dir"] == str(selected / "observations" / "ux")
+
+
+@pytest.mark.parametrize(
+    ("tool", "file_arg", "filename", "output"),
+    [
+        ("ux_propose", "proposals_path", "kettle.ux-proposals.json", "kettle.triage.json"),
+        ("ux_produce", "plan_path", "kettle.production.json", "kettle.production-status.json"),
+    ],
+)
+def test_mcp_rejects_symlinked_generated_output(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    tool: str,
+    file_arg: str,
+    filename: str,
+    output: str,
+) -> None:
+    monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
+    selected = tmp_path / "selected"
+    out = selected / "out"
+    out.mkdir(parents=True)
+    example = Path(__file__).resolve().parents[1] / "examples/smart-kettle"
+    for key, source in {
+        "kettle.ux.json": "smart-kettle.ux.json",
+        "kettle.ux-proposals.json": "smart-kettle.ux-proposals.json",
+    }.items():
+        (selected / key).write_bytes((example / source).read_bytes())
+    outside = tmp_path / output
+    (out / output).symlink_to(outside)
+    args = {"workspace": str(selected), "out_dir": "out", file_arg: filename}
+    if tool == "ux_propose":
+        args["contract_path"] = "kettle.ux.json"
+    result = _dispatch_payload(tool, args)
+    assert result["verdict"] == "fail"
+    assert "symlink" in result["detail"]
+    assert not outside.exists()
+
+
+def test_writers_require_selected_workspace() -> None:
+    for name, paths in (
+        ("ux_from_ruby", {"source": "in.ux.rb", "out": "out.ux.json"}),
+        ("ux_import", {"contract_path": "in.ux.json", "system": "fw", "file": "source.json"}),
+        ("ux_render", {"dir": "."}),
+    ):
+        result = asyncio.run(_call_tool(name, paths))
+        assert isinstance(result, types.CallToolResult)
+        assert result.is_error is True
+        content = result.content[0]
+        assert isinstance(content, types.TextContent)
+        assert "'workspace'" in content.text
