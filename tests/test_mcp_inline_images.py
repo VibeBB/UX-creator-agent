@@ -66,7 +66,9 @@ def test_render_tool_attaches_pngs_with_caps_and_metadata(
 
     monkeypatch.setattr(mcp_server, "render_all", fake_render_all)
 
-    result = asyncio.run(_call_tool("ux_render", {"dir": str(tmp_path)}))
+    result = asyncio.run(
+        _call_tool("ux_render", {"workspace": str(tmp_path), "dir": str(tmp_path)})
+    )
 
     payload, content = _content_payload(result)
     metadata = payload["inline_images"]
@@ -111,6 +113,7 @@ def test_author_render_returns_text_and_inline_png(
             {
                 "contract_path": str(contract_path),
                 "out_dir": str(tmp_path / "author"),
+                "workspace": str(tmp_path),
                 "render": True,
             },
         )
@@ -314,7 +317,7 @@ def test_changed_render_identity_does_not_consume_inline_capacity(
     monkeypatch.setattr(mcp_server, "render_all", fake_render_all)
 
     payload, content = _content_payload(
-        asyncio.run(_call_tool("ux_render", {"dir": str(tmp_path)}))
+        asyncio.run(_call_tool("ux_render", {"workspace": str(tmp_path), "dir": str(tmp_path)}))
     )
 
     first_meta = payload["inline_images"][0]
@@ -340,7 +343,7 @@ def test_render_without_producer_identity_remains_unknown(
     monkeypatch.setattr(mcp_server, "render_all", fake_render_all)
 
     payload, content = _content_payload(
-        asyncio.run(_call_tool("ux_render", {"dir": str(tmp_path)}))
+        asyncio.run(_call_tool("ux_render", {"workspace": str(tmp_path), "dir": str(tmp_path)}))
     )
 
     assert payload["inline_images"][0]["image_identity"] is None

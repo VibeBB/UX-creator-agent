@@ -398,19 +398,19 @@ def test_mcp_author_uses_selected_workspace_and_liaison(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("OPENHANDS_PROJECT_DIR", str(tmp_path))
-    contract = tmp_path / "contract.ux.json"
-    contract.write_bytes(CONTRACT.read_bytes())
     root = tmp_path / "product"
     root.mkdir()
+    contract = root / "contract.ux.json"
+    contract.write_bytes(CONTRACT.read_bytes())
     _request(root / "requests", "mcp-report", "doc", workspace=root)
-    out = tmp_path / "report"
+    out = root / "report"
     result = asyncio.run(
         mcp_server.dispatch_tool(
             "ux_author",
             {
                 "contract_path": str(contract),
                 "out_dir": str(out),
-                "workspace": "product",
+                "workspace": str(root),
                 "liaison_dir": "requests",
             },
         )

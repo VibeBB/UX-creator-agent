@@ -1,30 +1,30 @@
-ARG UV_VERSION=0.13.10
-ARG UV_DIGEST=sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+ARG UV_VERSION=0.13.13
+ARG UV_DIGEST=sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af
 FROM ghcr.io/astral-sh/uv:${UV_VERSION}@${UV_DIGEST} AS uv
 
 # ruby:4.0.7-slim-trixie — Debian 13 with Ruby 4.0.7 (YJIT+ZJIT).
 FROM ruby:4.0.10-slim-trixie@sha256:a4b3e62bfe56bd267a3aeacc1b89aea96be919faa0c7d77c6346e2ac14f6c175
 
 ARG DEBIAN_FRONTEND=noninteractive
-ARG UV_VERSION=0.13.10
+ARG UV_VERSION=0.13.13
 ARG IMAGE_REVISION=unknown
 ARG SEMERU_JRE_VERSION=27.0.1.0
 ARG SEMERU_JRE_SHA256=484ca80a21a1e967889c39d66c1b8dac518ca08070d6e1a2829e3411df4c36f1
 ARG PLANTUML_VERSION=1.2026.10
 ARG PLANTUML_SHA256=30a66b81a16127fd3ec560992f31964fe9ae3f1233c614ef4558a4558a21489e
-ARG MRUBY_VERSION=4.0.0
-ARG MRUBY_SHA256=e2ea271dbed14e9f2b33df773ae447b747dbc242ce2675022c0a57efea85a7b4
-ARG NODE_VERSION=26.13.1
-# sha256 of https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.xz
-ARG NODE_SHA256=5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864
-# npm bundled with Node 26.13.1 (npm 11.20.0) vendors vulnerable deps;
+ARG MRUBY_VERSION=4.1.0
+ARG MRUBY_SHA256=d3f2e4e28b1442f0cafdfa1adf9abdc088611faa7d5833fab66c306fc0b8de15
+ARG NODE_VERSION=26.14.0
+# sha256 of https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.xz
+ARG NODE_SHA256=9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1
+# Node bundles npm's transitive dependencies;
 # patched in place below from sha256-verified registry tarballs.
 ARG BRACE_EXPANSION_VERSION=5.0.12
 # sha256 of https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.12.tgz
 ARG BRACE_EXPANSION_SHA256=ef8448ec78f20b692f04fa6d01f39b5ab34c66404bea3429f5a39c6c9e0be8b4
-ARG UNDICI_VERSION=6.29.1
-# sha256 of https://registry.npmjs.org/undici/-/undici-6.29.1.tgz
-ARG UNDICI_SHA256=29c4b8e0b2d86cb8795571c1959012ce057a14ecfd34858335f47c31e770a04f
+ARG UNDICI_VERSION=6.29.2
+# sha256 of https://registry.npmjs.org/undici/-/undici-6.29.2.tgz
+ARG UNDICI_SHA256=34fa0efc6d579df3d7519bdcd17ada0d9f5dfe5f655b76481a2bd5c9e43e76fb
 ARG MERMAID_CLI_VERSION=12.2.0
 # sha256 of https://registry.npmjs.org/@mermaid-js/mermaid-cli/-/mermaid-cli-12.2.0.tgz
 ARG MERMAID_CLI_SHA256=5aea6d89f3c54cfdff969430e1bcdc0212459806d74fd450d4a36d3144869a3b
@@ -196,7 +196,7 @@ RUN mkdir -p /opt/plantuml \
 RUN curl --fail --location --silent --show-error \
         --retry 8 --retry-delay 20 --retry-max-time 600 --retry-all-errors \
         --output /tmp/mruby.tar.gz \
-        "https://github.com/mruby/mruby/archive/refs/tags/${MRUBY_VERSION}.tar.gz" \
+        "https://github.com/mruby/mruby/releases/download/${MRUBY_VERSION}/mruby-${MRUBY_VERSION}.tar.gz" \
     && echo "${MRUBY_SHA256}  /tmp/mruby.tar.gz" | sha256sum --check \
     && tar -xzf /tmp/mruby.tar.gz -C /tmp \
     && ruby -C"/tmp/mruby-${MRUBY_VERSION}" ./minirake -j"$(nproc)" \

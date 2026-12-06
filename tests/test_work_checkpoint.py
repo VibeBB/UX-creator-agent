@@ -355,7 +355,8 @@ def test_cli_and_mcp_expose_the_same_collector_and_side_effect_hints(
     assert json.loads(capsys.readouterr().out)["acceptance"] == "unknown"
     result = asyncio.run(
         mcp_server.dispatch_tool(
-            "ux_work_checkpoint", json.loads(request.read_text(encoding="utf-8"))
+            "ux_work_checkpoint",
+            {**json.loads(request.read_text(encoding="utf-8")), "workspace": str(workspace)},
         )
     )
     assert isinstance(result, dict) and result["status"] == "pending"

@@ -163,7 +163,7 @@ def test_workflow_tool_pins_reads_direct_download_and_trivy_inputs():
         return {"info": {"version": "1.33.1"}}
 
     def tags(url: str) -> list[str]:
-        return {"rhysd/actionlint": ["v1.7.12"], "aquasecurity/trivy": ["v0.76.2"]}[
+        return {"rhysd/actionlint": ["v1.7.12"], "aquasecurity/trivy": ["v0.77.0"]}[
             url.removeprefix("https://github.com/")
         ]
 
@@ -182,8 +182,8 @@ def test_workflow_tool_pins_reads_direct_download_and_trivy_inputs():
     assert tarball.latest == "v1.7.12"
     assert tarball.outdated is False
     trivy = statuses["trivy (action input)"]
-    assert trivy.current == "v0.76.2"
-    assert trivy.latest == "v0.76.2"
+    assert trivy.current == "v0.77.0"
+    assert trivy.latest == "v0.77.0"
     assert trivy.outdated is False
 
 

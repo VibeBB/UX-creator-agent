@@ -66,7 +66,7 @@ from .sisters import PRODUCT_STAGES, TARGET_AGENTS
 from .vrp_hub import escalate as records_escalate
 from .vrp_hub import hub as records_hub
 from .work_checkpoint import WorkCheckpointInput, work_checkpoint
-from .workspace import workspace_path, workspace_root
+from .workspace import reject_symlinks, workspace_path
 
 _SCHEMAS: dict[str, dict[str, Any]] = {
     "ux_review_checkpoint": ReviewCheckpointInput.model_json_schema(),
@@ -403,7 +403,13 @@ def _path_arg(arguments: dict[str, Any], key: str) -> Path:
 
 
 def _workspace_arg(arguments: dict[str, Any]) -> Path:
-    return workspace_path(arguments.get("workspace") or ".")
+    value = arguments.get("workspace")
+    if not isinstance(value, str) or not Path(value).is_absolute():
+        raise ValueError("workspace must be the absolute path of the conversation workspace")
+    root = workspace_path(value)
+    if not root.is_dir():
+        raise ValueError("workspace must be an existing directory")
+    return root
 
 
 def _file_sha256(path: Path) -> str:
@@ -509,6 +515,37 @@ def _liaison_image_renders(status: LiaisonStatus, workspace: Path) -> list[Rende
     return renders
 
 
+def _record_scoped_tool(name: str) -> bool:
+    return name.startswith("ux_record") or name in {"ux_work_checkpoint", "ux_review_checkpoint"}
+
+
+_WORKSPACE_TOOLS = _WRITE_TOOLS | {
+    "ux_gates",
+    "ux_author",
+    "ux_request",
+    "ux_delegate",
+    "ux_propose",
+    "ux_review_reconcile",
+    "ux_produce",
+    "ux_change_check",
+    "ux_liaison_status",
+}
+
+
+def _scoped_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    return {
+        **schema,
+        "properties": {
+            **schema.get("properties", {}),
+            "workspace": {
+                "type": "string",
+                "description": "Absolute path of the selected conversation workspace.",
+            },
+        },
+        "required": [*schema.get("required", []), "workspace"],
+    }
+
+
 def tool_specs() -> list[types.Tool]:
     specs: list[types.Tool] = []
     for name, schema in _SCHEMAS.items():
@@ -516,7 +553,11 @@ def tool_specs() -> list[types.Tool]:
             types.Tool(
                 name=name,
                 description=_DESCRIPTIONS[name],
-                input_schema=schema,
+                input_schema=(
+                    _scoped_schema(schema)
+                    if _record_scoped_tool(name) or name in _WORKSPACE_TOOLS
+                    else schema
+                ),
                 annotations=types.ToolAnnotations(
                     title=name,
                     read_only_hint=name not in _WRITE_TOOLS,
@@ -538,34 +579,27 @@ async def list_tools(
 async def dispatch_tool(
     name: str, arguments: dict[str, Any]
 ) -> dict[str, Any] | list[types.ContentBlock]:
-    if name == "ux_work_checkpoint":
-        return work_checkpoint(arguments)
-    if name == "ux_review_checkpoint":
-        return review_checkpoint(arguments)
-    if name == "ux_record_decision":
-        return record_decision(arguments)
-    if name == "ux_record_impression":
-        return record_impression(arguments)
-    if name == "ux_record_vision_review":
-        return record_vision_review(arguments)
-    if name == "ux_records_status":
-        return records_summary()
-    if name == "ux_record_reconcile":
-        return record_reconcile(arguments)
-    if name == "ux_record_insight":
-        return record_insight(arguments)
-    if name == "ux_record_song_receipt":
-        return record_song_receipt(arguments)
-    if name == "ux_record_read":
-        return record_read(arguments)
-    if name == "ux_records_digest":
-        return records_digest()
-    if name == "ux_records_hub":
-        return records_hub()
-    if name == "ux_records_escalate":
-        return records_escalate()
-    if name == "ux_records_search":
-        return records_search(arguments)
+    if _record_scoped_tool(name):
+        root = _workspace_arg(arguments)
+        arguments = arguments.copy()
+        arguments.pop("workspace")
+        handlers = {
+            "ux_work_checkpoint": lambda: work_checkpoint(arguments, root),
+            "ux_review_checkpoint": lambda: review_checkpoint(arguments, root),
+            "ux_record_decision": lambda: record_decision(arguments, root),
+            "ux_record_impression": lambda: record_impression(arguments, root),
+            "ux_record_vision_review": lambda: record_vision_review(arguments, root),
+            "ux_records_status": lambda: records_summary(root),
+            "ux_record_reconcile": lambda: record_reconcile(arguments, root),
+            "ux_record_insight": lambda: record_insight(arguments, root),
+            "ux_record_song_receipt": lambda: record_song_receipt(arguments, root),
+            "ux_record_read": lambda: record_read(arguments, root),
+            "ux_records_digest": lambda: records_digest(root),
+            "ux_records_hub": lambda: records_hub(root),
+            "ux_records_escalate": lambda: records_escalate(root),
+            "ux_records_search": lambda: records_search(arguments, root),
+        }
+        return handlers[name]()
     if name == "ux_doctor":
         return run_doctor()
     if name == "ux_validate_contract":
@@ -575,17 +609,19 @@ async def dispatch_tool(
             return {"verdict": FAIL, "stage": "validate", "detail": str(exc)}
         return {"verdict": PASS, "stage": "validate"}
     if name == "ux_gates":
-        contract = load_contract(_path_arg(arguments, "contract_path"))
-        report = run_gates(contract, _workspace_arg(arguments))
+        root = _workspace_arg(arguments)
+        contract = load_contract(workspace_path(arguments["contract_path"], root))
+        report = run_gates(contract, root)
         return report.to_dict(contract)
     if name == "ux_author":
-        contract_path = _path_arg(arguments, "contract_path")
-        out_dir = _path_arg(arguments, "out_dir")
+        root = _workspace_arg(arguments)
+        contract_path = workspace_path(arguments["contract_path"], root)
+        out_dir = workspace_path(arguments["out_dir"], root)
         contract = load_contract(contract_path)
         name = contract_path.stem.removesuffix(".ux")
-        root = _workspace_arg(arguments)
         directory = workspace_path(arguments.get("liaison_dir") or "liaison", root)
         report = run_gates(contract, root)
+        reject_symlinks(out_dir)
         paths = write_projections(contract, name, out_dir)
         renders = render_all(out_dir, fmts=("svg", "png")) if arguments.get("render") else []
         write_provenance(contract, paths, out_dir)
@@ -593,10 +629,11 @@ async def dispatch_tool(
         payload = report.to_dict(contract)
         return _render_content(payload, renders) if arguments.get("render") else payload
     if name == "ux_from_ruby":
-        result = contract_from_ruby(_path_arg(arguments, "source"))
+        root = _workspace_arg(arguments)
+        out = workspace_path(arguments["out"], root)
+        result = contract_from_ruby(workspace_path(arguments["source"], root))
         if result.contract is None:
             return {"verdict": FAIL, "stage": "from-ruby", "detail": result.detail}
-        out = _path_arg(arguments, "out")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(
             json.dumps(result.contract.model_dump(by_alias=True), indent=2, sort_keys=True) + "\n",
@@ -604,8 +641,9 @@ async def dispatch_tool(
         )
         return {"verdict": PASS, "stage": "from-ruby", "contract": str(out)}
     if name == "ux_import":
-        contract_path = _path_arg(arguments, "contract_path")
-        source_path = _path_arg(arguments, "file")
+        root = _workspace_arg(arguments)
+        contract_path = workspace_path(arguments["contract_path"], root)
+        source_path = workspace_path(arguments["file"], root)
         contract = load_contract(contract_path)
         contract = import_source(contract, arguments["system"], source_path)
         contract_path.write_text(
@@ -616,11 +654,7 @@ async def dispatch_tool(
     if name == "ux_request":
         workspace = _workspace_arg(arguments)
         contract_path = workspace_path(arguments["contract_path"], workspace)
-        liaison_dir = (
-            workspace_path(arguments["liaison_dir"], workspace)
-            if arguments.get("liaison_dir")
-            else workspace / "liaison"
-        )
+        liaison_dir = workspace_path(arguments.get("liaison_dir") or "liaison", workspace)
         try:
             contract = load_contract(contract_path)
             request = build_request(
@@ -638,6 +672,7 @@ async def dispatch_tool(
                 depends_on=arguments.get("depends_on", []),
                 workspace=workspace,
             )
+            workspace_path(liaison_dir / f"{request.id}.ux-request.json", workspace)
             path = write_request(request, liaison_dir, replace=arguments.get("replace", False))
             liaison_rel = liaison_dir.relative_to(workspace).as_posix()
             brief = delegation_brief(request, liaison_rel)
@@ -646,11 +681,7 @@ async def dispatch_tool(
         return {"verdict": PASS, "request": str(path), "delegate": brief}
     if name == "ux_delegate":
         workspace = _workspace_arg(arguments)
-        liaison_dir = (
-            workspace_path(arguments["liaison_dir"], workspace)
-            if arguments.get("liaison_dir")
-            else workspace / "liaison"
-        )
+        liaison_dir = workspace_path(arguments.get("liaison_dir") or "liaison", workspace)
         try:
             request_path = workspace_path(
                 liaison_dir / f"{arguments['request_id']}.ux-request.json", workspace
@@ -672,6 +703,7 @@ async def dispatch_tool(
                 json.loads(proposals_path.read_text(encoding="utf-8"))
             )
             name_stem = proposals_path.stem.removesuffix(".ux-proposals")
+            reject_symlinks(out_dir)
             paths = write_triage(
                 contract,
                 proposals,
@@ -693,9 +725,9 @@ async def dispatch_tool(
         result = mruby_check(_path_arg(arguments, "source"))
         return {"verdict": PASS if result.status == "ok" else FAIL, "detail": result.detail}
     if name == "ux_review_reconcile":
-        contract_path = _path_arg(arguments, "contract_path")
         workspace = _workspace_arg(arguments)
-        out_dir = _path_arg(arguments, "out_dir")
+        contract_path = workspace_path(arguments["contract_path"], workspace)
+        out_dir = workspace_path(arguments["out_dir"], workspace)
         try:
             contract = load_contract(contract_path)
             report = run_gates(contract, workspace)
@@ -712,13 +744,10 @@ async def dispatch_tool(
     if name == "ux_produce":
         workspace = _workspace_arg(arguments)
         plan_path = workspace_path(arguments["plan_path"], workspace)
-        liaison = (
-            workspace_path(arguments["liaison_dir"], workspace)
-            if arguments.get("liaison_dir")
-            else workspace / "liaison"
-        )
+        liaison = workspace_path(arguments.get("liaison_dir") or "liaison", workspace)
         out_dir = workspace_path(arguments["out_dir"], workspace)
         try:
+            reject_symlinks(out_dir)
             plan = load_plan(plan_path)
             report = run_production_gates(
                 plan,
@@ -758,11 +787,7 @@ async def dispatch_tool(
         return check_eco(workspace_path(arguments["eco_path"], workspace), workspace)
     if name == "ux_liaison_status":
         workspace = _workspace_arg(arguments)
-        liaison_dir = (
-            workspace_path(arguments["liaison_dir"], workspace)
-            if arguments.get("liaison_dir")
-            else workspace / "liaison"
-        )
+        liaison_dir = workspace_path(arguments.get("liaison_dir") or "liaison", workspace)
         try:
             status = liaison_status(liaison_dir, workspace)
             renders = (
@@ -797,11 +822,13 @@ async def dispatch_tool(
         payload["stage"] = "intake-reconcile"
         return payload
     if name == "ux_render":
-        results = render_all(_path_arg(arguments, "dir"), fmts=("svg", "png"))
+        root = _workspace_arg(arguments)
+        directory = workspace_path(arguments["dir"], root)
+        results = render_all(directory, fmts=("svg", "png"), root=root)
         results = with_image_details(
             results,
             [ImageDetail.model_validate(d) for d in arguments.get("image_details", [])],
-            workspace_root(),
+            root,
         )
         return _render_content(
             {

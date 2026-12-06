@@ -228,6 +228,43 @@ def test_stop_budget_allows_exit_with_explicit_gaps(
     assert (tmp_path / status["checkpoint"]).is_file()
 
 
+def test_stop_budget_does_not_follow_symlinked_claim_directory(
+    hook: ModuleType,
+    policy: dict[str, Any],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(hook, "problems_for", partial(_problems, problems=("missing review",)))
+    workspace = tmp_path / "workspace"
+    observations = workspace / "observations"
+    observations.mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (observations / ".vrp-stop").symlink_to(outside, target_is_directory=True)
+
+    assert hook.stop({"session_id": "current"}, policy, workspace) == 0
+    assert not list(outside.iterdir())
+    status = json.loads((observations / "owner/records-status.json").read_text(encoding="utf-8"))
+    assert status["stop_permission"] == "allow"
+    assert status["problems"] == ["missing review"]
+
+
+def test_stop_budget_is_shared_across_plugin_policies(
+    hook: ModuleType,
+    policy: dict[str, Any],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(hook, "problems_for", partial(_problems, problems=("missing review",)))
+    payload = {"session_id": "shared-session"}
+    sister = {**policy, "plugin": "bard", "records_dir": "observations/bard"}
+    assert hook.stop(payload, policy, tmp_path) == 2
+    assert hook.stop(payload, sister, tmp_path) == 2
+    assert hook.stop(payload, policy, tmp_path) == 0
+    assert hook.stop(payload, sister, tmp_path) == 0
+    assert hook.stop({"session_id": "other-session"}, sister, tmp_path) == 2
+
+
 def test_missing_marker_and_warnings_never_imply_completion(
     hook: ModuleType,
     policy: dict[str, Any],

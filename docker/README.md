@@ -1,9 +1,9 @@
 # docker/
 
 - `ux-tools.Dockerfile` — the deterministic UX tool execution image:
-  ruby:4.0.10-slim-trixie base, uv 0.13.10 → CPython 3.14 venv at
+  ruby:4.0.10-slim-trixie base, uv 0.13.13 → CPython 3.14 venv at
   `/opt/ux/.venv`, IBM Semeru OpenJ9 JRE 27 (`/opt/jre`), PlantUML MIT jar
-  (`/opt/plantuml/plantuml.jar`, `PLANTUML_JAR`), mruby 4.0.0
+  (`/opt/plantuml/plantuml.jar`, `PLANTUML_JAR`), mruby 4.1.0
   (`/opt/mruby/bin`), Node.js 26 (sha256-pinned `nodejs.org` tarball →
   `/usr/local`, npm vendored deps patched for publish-gate CVEs) +
   `@mermaid-js/mermaid-cli` 12 + Debian

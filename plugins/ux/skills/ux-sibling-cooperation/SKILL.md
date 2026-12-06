@@ -1,7 +1,7 @@
 ---
 name: ux-sibling-cooperation
 description: How ux-creator imports sister artifacts and coordinates hash-bound SLP v2 requests with all ten VibeBB sisters.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 triggers:
   - import connectivity
