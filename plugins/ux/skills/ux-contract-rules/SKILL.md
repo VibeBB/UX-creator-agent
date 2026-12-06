@@ -1,7 +1,7 @@
 ---
 name: ux-contract-rules
 description: Path rule — contract schema and provenance reminders injected whenever a *.ux.json or *.ux.rb file is touched.
-version: 1.2.2
+version: 1.3.0
 license: BSD-3-Clause
 paths:
   - "**/*.ux.json"
