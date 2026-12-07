@@ -287,6 +287,13 @@ def test_request_batch_validates_all_sisters_before_writing_and_resumes(
         write_sister_requests(contract, tmp_path, liaison, json.dumps(drafts))
     assert not liaison.exists()
     last["risk"] = "low"
+    liaison.mkdir()
+    for input_path in ("liaison", "."):
+        last["inputs"] = [input_path]
+        with pytest.raises(ValueError, match="input contains the batch output directory"):
+            write_sister_requests(contract, tmp_path, liaison, json.dumps(drafts))
+        assert not list(liaison.iterdir())
+    last.pop("inputs")
     paths = write_sister_requests(contract, tmp_path, liaison, json.dumps(drafts))
     assert set(paths) == set(TARGET_AGENTS)
     assert all(load_request(path).target_agent == target for target, path in paths.items())

@@ -229,9 +229,14 @@ def write_sister_requests(
         raise ValueError("batch must include exactly one request for each of the ten sisters")
     if len({draft.id for draft in drafts}) != len(drafts):
         raise ValueError("batch request ids must be unique")
+    output_dir = workspace_path(liaison_dir, workspace)
     prepared: list[tuple[UXRequest, Path, bool]] = []
     for draft in drafts:
         try:
+            for value in draft.inputs:
+                input_path = workspace_path(_relative_path(value), workspace)
+                if output_dir.is_relative_to(input_path):
+                    raise ValueError(f"request input contains the batch output directory: {value}")
             request = build_request(
                 contract,
                 id=draft.id,
@@ -247,7 +252,7 @@ def write_sister_requests(
                 depends_on=draft.depends_on,
                 workspace=workspace,
             )
-            path = workspace_path(liaison_dir / f"{request.id}.ux-request.json", workspace)
+            path = workspace_path(output_dir / f"{request.id}.ux-request.json", workspace)
             if request.risk == "high" and not any(
                 ref.path.lower().endswith(".ux.json") for ref in request.inputs
             ):
@@ -263,6 +268,6 @@ def write_sister_requests(
         except (OSError, ValueError) as exc:
             raise ValueError(f"{draft.target_agent}: {exc}") from exc
     return {
-        request.target_agent: path if present else write_request(request, liaison_dir)
+        request.target_agent: path if present else write_request(request, output_dir)
         for request, path, present in prepared
     }
