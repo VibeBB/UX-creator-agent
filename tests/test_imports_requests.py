@@ -10,6 +10,7 @@ from typing import Any, Literal
 import pytest
 from pydantic import ValidationError
 
+from ux_creator import requests
 from ux_creator.contract import UXContract
 from ux_creator.imports import extract_touchpoints, import_source
 from ux_creator.requests import (
@@ -241,6 +242,23 @@ def test_request_writer_refuses_different_overwrite(
         write_request(second, tmp_path)
     assert write_request(second, tmp_path, replace=True) == path
     assert load_request(path) == second
+
+
+def test_request_writer_does_not_publish_incomplete_file(
+    contract_dict: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request = _build(UXContract.model_validate(contract_dict), tmp_path)
+    liaison = tmp_path / "liaison"
+
+    def interrupted(_fd: int) -> None:
+        raise OSError("interrupted write")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(requests.os, "fsync", interrupted)
+        with pytest.raises(OSError, match="interrupted write"):
+            write_request(request, liaison)
+        assert list(liaison.iterdir()) == []
+    assert load_request(write_request(request, liaison)) == request
 
 
 def test_request_batch_validates_all_sisters_before_writing_and_resumes(
