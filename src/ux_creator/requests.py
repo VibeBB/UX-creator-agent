@@ -170,26 +170,22 @@ def write_request(request: UXRequest, liaison_dir: Path, *, replace: bool = Fals
             return path
         if not replace:
             raise FileExistsError(f"refusing to overwrite a different request: {path}")
-    with tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf-8", dir=liaison_dir, delete=False
-    ) as handle:
-        temporary = Path(handle.name)
-        try:
+    with tempfile.TemporaryDirectory(dir=liaison_dir) as staging:
+        temporary = Path(staging) / path.name
+        with temporary.open("x", encoding="utf-8") as handle:
             handle.write(content)
             handle.flush()
             os.fsync(handle.fileno())
-            if replace:
-                temporary.replace(path)
-            else:
-                try:
-                    path.hardlink_to(temporary)
-                except FileExistsError:
-                    if path.read_text(encoding="utf-8") != content:
-                        raise FileExistsError(
-                            f"refusing to overwrite a different request: {path}"
-                        ) from None
-        finally:
-            temporary.unlink(missing_ok=True)
+        if replace:
+            temporary.replace(path)
+        else:
+            try:
+                path.hardlink_to(temporary)
+            except FileExistsError:
+                if path.read_text(encoding="utf-8") != content:
+                    raise FileExistsError(
+                        f"refusing to overwrite a different request: {path}"
+                    ) from None
     return path
 
 

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import stat
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -259,6 +261,19 @@ def test_request_writer_does_not_publish_incomplete_file(
             write_request(request, liaison)
         assert list(liaison.iterdir()) == []
     assert load_request(write_request(request, liaison)) == request
+
+
+@pytest.mark.parametrize(("umask", "mode"), [(0o022, 0o644), (0o077, 0o600)])
+def test_request_writer_preserves_umask(
+    contract_dict: dict[str, Any], tmp_path: Path, umask: int, mode: int
+) -> None:
+    request = _build(UXContract.model_validate(contract_dict), tmp_path)
+    previous = os.umask(umask)
+    try:
+        path = write_request(request, tmp_path / "liaison")
+    finally:
+        os.umask(previous)
+    assert stat.S_IMODE(path.stat().st_mode) == mode
 
 
 def test_request_batch_validates_all_sisters_before_writing_and_resumes(
