@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
 from .contract import UXContract
 from .records import tree_sha256
@@ -180,3 +180,68 @@ def load_request(path: Path) -> UXRequest:
     if path.name.removesuffix(".ux-request.json") != request.id:
         raise ValueError(f"request filename id does not match request id: {path.name}")
     return request
+
+
+class RequestDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    id: str
+    target_agent: TargetAgent
+    stage: ProductStage
+    risk: Literal["low", "high"]
+    purpose: str
+    rationale: str = ""
+    requested_changes: list[str]
+    inputs: list[str] = Field(default_factory=list)
+    expected_deliverables: list[str]
+    acceptance: list[str]
+    depends_on: list[str] = Field(default_factory=list)
+
+
+def write_sister_requests(
+    contract: UXContract, workspace: Path, liaison_dir: Path, drafts_json: str
+) -> dict[str, Path]:
+    drafts = TypeAdapter(list[RequestDraft]).validate_json(drafts_json)
+    if len(drafts) != len(TARGET_AGENTS) or {draft.target_agent for draft in drafts} != set(
+        TARGET_AGENTS
+    ):
+        raise ValueError("batch must include exactly one request for each of the ten sisters")
+    if len({draft.id for draft in drafts}) != len(drafts):
+        raise ValueError("batch request ids must be unique")
+    prepared: list[tuple[UXRequest, Path, bool]] = []
+    for draft in drafts:
+        try:
+            request = build_request(
+                contract,
+                id=draft.id,
+                target_agent=draft.target_agent,
+                stage=draft.stage,
+                risk=draft.risk,
+                purpose=draft.purpose,
+                rationale=draft.rationale,
+                requested_changes=draft.requested_changes,
+                inputs=draft.inputs,
+                expected_deliverables=draft.expected_deliverables,
+                acceptance=draft.acceptance,
+                depends_on=draft.depends_on,
+                workspace=workspace,
+            )
+            path = workspace_path(liaison_dir / f"{request.id}.ux-request.json", workspace)
+            if request.risk == "high" and not any(
+                ref.path.lower().endswith(".ux.json") for ref in request.inputs
+            ):
+                raise ValueError("high-risk requests must bind a .ux.json input")
+            present = path.exists()
+            if present:
+                existing = load_request(path)
+                if existing.model_dump(exclude={"created_at"}) != request.model_dump(
+                    exclude={"created_at"}
+                ):
+                    raise ValueError(f"refusing to overwrite a different request: {path}")
+            prepared.append((request, path, present))
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"{draft.target_agent}: {exc}") from exc
+    return {
+        request.target_agent: path if present else write_request(request, liaison_dir)
+        for request, path, present in prepared
+    }

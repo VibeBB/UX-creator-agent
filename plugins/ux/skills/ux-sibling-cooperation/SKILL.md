@@ -1,7 +1,7 @@
 ---
 name: ux-sibling-cooperation
 description: How ux-creator imports sister artifacts and coordinates hash-bound SLP v2 requests with all ten VibeBB sisters.
-version: 1.3.0
+version: 1.3.1
 license: BSD-3-Clause
 triggers:
   - import connectivity
@@ -65,6 +65,17 @@ SHA-256 and includes `schema_version: 2`, `system: "ux-creator"`, id,
 target, product stage, risk, purpose, rationale, requested changes,
 expected deliverables, acceptance criteria, dependencies, and a
 timezone-aware creation time. Each input is an `{path, sha256}` pair.
+
+For an all-sister handoff, author one request draft per sister in a single
+JSON array, then run the launcher with `request-batch <contract> <draft>`.
+Each draft has `id`, `target_agent`, `stage`, `risk`, `purpose`,
+`rationale`, `requested_changes`, `inputs` (relative paths),
+`expected_deliverables`, `acceptance`, and optional `depends_on`.
+Use ten distinct stable IDs and either known dependencies or an empty list;
+cite declared job IDs in high-risk rationales. The batch validates all ten
+before writing and returns only the target-to-path map. Rerun the same draft
+after interruption; identical requests are reused and conflicting requests
+are not overwritten. Use `delegate` only when a full brief is needed.
 
 Use `ux_request` or `python -m ux_creator request`; the result includes a
 deterministic delegation brief. `ux_delegate` and `python -m ux_creator

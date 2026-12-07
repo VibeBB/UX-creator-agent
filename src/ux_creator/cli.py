@@ -61,7 +61,7 @@ from .records import (
 )
 from .render import render_all
 from .report import write_report
-from .requests import build_request, load_request, write_request
+from .requests import build_request, load_request, write_request, write_sister_requests
 from .responses import liaison_status
 from .review_checkpoint import review_checkpoint
 from .ruby_bridge import contract_from_ruby, mruby_check
@@ -342,6 +342,29 @@ def _cmd_request(args: argparse.Namespace) -> int:
             "stage": "request",
             "request": str(path),
             "delegate": brief,
+        }
+    )
+    return 0
+
+
+def _cmd_request_batch(args: argparse.Namespace) -> int:
+    try:
+        workspace = workspace_path(args.workspace or ".", workspace_root())
+        draft = workspace_path(args.draft, workspace)
+        contract = load_contract(workspace_path(args.contract, workspace))
+        liaison_dir = workspace_path(args.liaison_dir or "liaison", workspace)
+        paths = write_sister_requests(
+            contract, workspace, liaison_dir, draft.read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError, ValidationError) as exc:
+        return _fail("request-batch", exc)
+    _print(
+        {
+            "verdict": PASS,
+            "stage": "request-batch",
+            "requests": {
+                target: path.relative_to(workspace).as_posix() for target, path in paths.items()
+            },
         }
     )
     return 0
@@ -734,6 +757,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--liaison-dir")
     p.add_argument("--replace", action="store_true")
     p.set_defaults(func=_cmd_request)
+
+    p = sub.add_parser("request-batch", help="validate and write requests for all ten sisters")
+    p.add_argument("contract")
+    p.add_argument("draft", help="workspace JSON array of sister request drafts")
+    p.add_argument("--workspace")
+    p.add_argument("--liaison-dir")
+    p.set_defaults(func=_cmd_request_batch)
 
     p = sub.add_parser("delegate", help="print the task-tool brief for a request")
     p.add_argument("request_id")
