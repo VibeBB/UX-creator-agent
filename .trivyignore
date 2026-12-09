@@ -13,6 +13,8 @@ AVD-DS-0002 exp:2027-01-04
 AVD-DS-0026 exp:2027-01-04
 
 # Bundled Node dependency deferrals (2026-12-06); see docs/operations.md.
+CVE-2026-140118 exp:2026-12-20
+CVE-2026-140119 exp:2026-12-20
 CVE-2026-140229 exp:2026-12-20
 CVE-2026-140230 exp:2026-12-20
 CVE-2026-140231 exp:2026-12-20
