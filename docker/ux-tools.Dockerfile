@@ -14,9 +14,9 @@ ARG PLANTUML_VERSION=1.2026.10
 ARG PLANTUML_SHA256=30a66b81a16127fd3ec560992f31964fe9ae3f1233c614ef4558a4558a21489e
 ARG MRUBY_VERSION=4.1.0
 ARG MRUBY_SHA256=d3f2e4e28b1442f0cafdfa1adf9abdc088611faa7d5833fab66c306fc0b8de15
-ARG NODE_VERSION=26.14.0
-# sha256 of https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.xz
-ARG NODE_SHA256=9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1
+ARG NODE_VERSION=26.15.0
+# sha256 of https://nodejs.org/dist/v26.14.0/node-v26.15.0-linux-x64.tar.xz
+ARG NODE_SHA256=8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
 # Node bundles npm's transitive dependencies;
 # patched in place below from sha256-verified registry tarballs.
 ARG BRACE_EXPANSION_VERSION=5.0.12
