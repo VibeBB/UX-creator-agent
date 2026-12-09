@@ -1,7 +1,7 @@
 ---
 name: ux-jtbd
 description: Jobs-to-be-done and ODI opportunity scoring — how to write jobs, journeys, and the opportunity table.
-version: 1.3.0
+version: 1.3.1
 license: BSD-3-Clause
 triggers:
   - JTBD

@@ -26,8 +26,8 @@ def _load_launcher() -> ModuleType:
     return module
 
 
-def test_main_mcp_server_argv_is_module_string(monkeypatch: pytest.MonkeyPatch) -> None:
-    """`mcp_server` must exec `python -m ux_creator.mcp_server`; argv entries are str."""
+def test_main_cli_argv_is_module_string(monkeypatch: pytest.MonkeyPatch) -> None:
+    """CLI still execs the plugin module with string arguments."""
     module = _load_launcher()
     captured: list[list[str]] = []
 
@@ -43,13 +43,13 @@ def test_main_mcp_server_argv_is_module_string(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(module, "_ensure_image", fake_ensure_image)
     monkeypatch.setattr(module, "resolve_source", fake_resolve_source)
     monkeypatch.setattr(os, "execvp", fake_execvp)
-    monkeypatch.setattr(sys, "argv", ["ux_launcher.py", "mcp_server", "--extra"])
+    monkeypatch.setattr(sys, "argv", ["ux_launcher.py", "check", "--extra"])
     assert module.main() == 0
     assert len(captured) == 1
     argv = captured[0]
     assert argv[0] == "docker"
     assert all(isinstance(arg, str) for arg in argv)
-    assert argv[-4:] == ["python", "-m", "ux_creator.mcp_server", "--extra"]
+    assert argv[-5:] == ["python", "-m", "ux_creator.cli", "check", "--extra"]
 
 
 def test_warn_fallback_json_matches_doctor_key(capsys: pytest.CaptureFixture[str]) -> None:

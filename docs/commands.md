@@ -27,6 +27,7 @@ review the diff; `protect-generated` blocks direct edits to generated output.
 | `mruby-check` | Syntax-check a Ruby source with `mrbc -c`. |
 | `mruby-manifest` | Emit (`--dir`/`--product`) or verify (`--check`) a `*.mruby-manifest.json` — sha256-pinned `.rb` list plus detected `requires` for the firmware handshake. |
 | `request` | Write a v2 request; repeat `--change`, `--input`, `--deliverable`, `--accept`, and optional `--depends-on`. High-risk requests need a declared job ID in `--rationale`; `--replace` is required to replace a different existing request. |
+| `request-batch` | Read drafts for exactly ten distinct sister targets, validate all requests before writing, and return a compact target-to-path map. Reuse identical requests on resume; do not overwrite conflicts. Inputs cannot contain the output directory. |
 | `delegate` | Read a request and print its deterministic task-tool brief. |
 | `propose` | Read a contract and proposal set, write triage and eligible requests to `--out-dir`. |
 | `review-record` | Write an image-bound advisory review with checklist, summary, and repeatable `--finding CATEGORY:SEVERITY:WHERE:OBSERVATION`; use `--not-applicable` if a vision-capable review could not be performed. |

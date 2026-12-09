@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import stat
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -10,6 +12,7 @@ from typing import Any, Literal
 import pytest
 from pydantic import ValidationError
 
+from ux_creator import requests
 from ux_creator.contract import UXContract
 from ux_creator.imports import extract_touchpoints, import_source
 from ux_creator.requests import (
@@ -18,6 +21,7 @@ from ux_creator.requests import (
     build_request,
     load_request,
     write_request,
+    write_sister_requests,
 )
 
 NOW = datetime(2025, 1, 1, tzinfo=UTC)
@@ -240,3 +244,79 @@ def test_request_writer_refuses_different_overwrite(
         write_request(second, tmp_path)
     assert write_request(second, tmp_path, replace=True) == path
     assert load_request(path) == second
+
+
+def test_request_writer_does_not_publish_incomplete_file(
+    contract_dict: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request = _build(UXContract.model_validate(contract_dict), tmp_path)
+    liaison = tmp_path / "liaison"
+
+    def interrupted(_fd: int) -> None:
+        raise OSError("interrupted write")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(requests.os, "fsync", interrupted)
+        with pytest.raises(OSError, match="interrupted write"):
+            write_request(request, liaison)
+        assert list(liaison.iterdir()) == []
+    assert load_request(write_request(request, liaison)) == request
+
+
+@pytest.mark.parametrize(("umask", "mode"), [(0o022, 0o644), (0o077, 0o600)])
+def test_request_writer_preserves_umask(
+    contract_dict: dict[str, Any], tmp_path: Path, umask: int, mode: int
+) -> None:
+    request = _build(UXContract.model_validate(contract_dict), tmp_path)
+    previous = os.umask(umask)
+    try:
+        path = write_request(request, tmp_path / "liaison")
+    finally:
+        os.umask(previous)
+    assert stat.S_IMODE(path.stat().st_mode) == mode
+
+
+def test_request_batch_validates_all_sisters_before_writing_and_resumes(
+    contract_dict: dict[str, Any], tmp_path: Path
+) -> None:
+    contract = UXContract.model_validate(contract_dict)
+    liaison = tmp_path / "liaison"
+    drafts = [
+        {
+            "id": f"design-{target}",
+            "target_agent": target,
+            "stage": "design",
+            "risk": "low",
+            "purpose": "Check the workspace design handoff",
+            "requested_changes": ["Review the interface"],
+            "expected_deliverables": ["Interface review"],
+            "acceptance": ["Record the findings"],
+        }
+        for target in TARGET_AGENTS
+    ]
+    with pytest.raises(ValueError, match="exactly one request"):
+        write_sister_requests(contract, tmp_path, liaison, json.dumps(drafts[:9]))
+    last = drafts[-1]
+    last["risk"] = "high"
+    with pytest.raises(ValueError, match="wire: high-risk requests must cite"):
+        write_sister_requests(contract, tmp_path, liaison, json.dumps(drafts))
+    assert not liaison.exists()
+    last["risk"] = "low"
+    liaison.mkdir()
+    for input_path in ("liaison", "."):
+        last["inputs"] = [input_path]
+        with pytest.raises(ValueError, match="input contains the batch output directory"):
+            write_sister_requests(contract, tmp_path, liaison, json.dumps(drafts))
+        assert not list(liaison.iterdir())
+    last.pop("inputs")
+    paths = write_sister_requests(contract, tmp_path, liaison, json.dumps(drafts))
+    assert set(paths) == set(TARGET_AGENTS)
+    assert all(load_request(path).target_agent == target for target, path in paths.items())
+    original = paths["bard"].read_bytes()
+    paths["wire"].unlink()
+    assert write_sister_requests(contract, tmp_path, liaison, json.dumps(drafts)) == paths
+    assert paths["wire"].is_file()
+    assert paths["bard"].read_bytes() == original
+    last["purpose"] = "This is a different sister request"
+    with pytest.raises(ValueError, match="refusing to overwrite"):
+        write_sister_requests(contract, tmp_path, liaison, json.dumps(drafts))

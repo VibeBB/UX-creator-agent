@@ -51,6 +51,8 @@ def test_role_profile_resolves_before_plugin_mcp_is_attached(tmp_path: Path, leg
     assert finding["provisioned"] is not legacy
     assert finding["migrated"] is legacy
     profile = OpenHandsAgentProfile.model_validate_json(path.read_text(encoding="utf-8"))
+    assert profile.condenser.model_dump()["max_tokens"] == 140_000
+    assert profile.condenser.model_dump()["max_size"] == 60
     assert profile.mcp_server_refs == (["custom-tools"] if legacy else [])
     if legacy:
         assert str(profile.id) == "19cda891-7dff-4e46-8e35-ad30b2f76cc6"
