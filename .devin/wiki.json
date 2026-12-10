@@ -94,7 +94,7 @@
       "purpose": "Parent page for the authoritative contracts, generated projections, provenance envelopes, sister liaison, and record protocols that define the repository's data flow.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/ux_creator/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.ux.json`, `examples/smart-kettle-product/smart-kettle.ux.json`, `src/ux_creator/imports.py`, `src/ux_creator/records.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/contract.py` — UXContract — the single data model and authority for UX design. A ``<project>.ux.json`` file captures personas, jobs-to-be-done (ODI), customer journeys, a service blueprint, statecharts, surfaces, the core experience, the QCD stance, and provenance for… | `src/ux_creator/imports.py` — Sibling-contract import adapters (ADR-0003). Sibling artifacts are validated shallowly, their touchpoint candidates (connector/button/LED/port ids, envelope anchors) are extracted, and a provenance record `{system, path, sha256, extracted}` is appended to… | `src/ux_creator/records.py` — Typed writers for the VibeBB Record Protocol (VRP) v2. Every sibling plugin keeps the same append-only logs under ``observations/<plugin>/`` (see ``docs/records-protocol.md``). The rules live in ``_vrp.py``, a byte-identical copy of the stdlib hook module…"
+          "content": "Primary sources: `src/ux_creator/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.ux.json`, `examples/smart-kettle-product/smart-kettle.ux.json`, `src/ux_creator/imports.py`, `src/ux_creator/records.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "This is a router page, not a duplicate of the child pages. State the central rule that inputs are authoritative and generated artifacts are projections, then direct readers to the exact child for each protocol family."
@@ -102,14 +102,15 @@
         {
           "content": "Use a compact flow diagram or ordered chain if useful: authoritative input -> validation -> deterministic projection/gate -> report/evidence -> sister handoff -> record/reconciliation."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Authoritative Contract Schema",
       "purpose": "Document the UXContract schema: personas, JTBD/ODI, journeys, touchpoints, service blueprint, statecharts, QCD/proposal inputs, CMF/content, production linkage, validation strictness, and examples.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/ux_creator/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.ux.json`, `examples/smart-kettle-product/smart-kettle.ux.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/contract.py` — UXContract — the single data model and authority for UX design. A ``<project>.ux.json`` file captures personas, jobs-to-be-done (ODI), customer journeys, a service blueprint, statecharts, surfaces, the core experience, the QCD stance, and provenance for…"
+          "content": "Primary sources: `src/ux_creator/contract.py`, `docs/contracts.md`, `examples/smart-kettle/smart-kettle.ux.json`, `examples/smart-kettle-product/smart-kettle.ux.json`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "The contract is not a loose UX notes file. It is a typed frozen model with strict validation and downstream projections. Ruby DSL files are authoring expressions; the JSON contract is the machine-readable authority consumed by gates and sisters."
@@ -125,7 +126,7 @@
       "purpose": "Catalog generated outputs, manifests, reports, provenance sidecars, hash bindings, determinism requirements, and the rule that generated artifacts are regenerated rather than edited.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/ux_creator/projections.py`, `src/ux_creator/report.py`, `src/ux_creator/proposals.py`, `src/ux_creator/changes.py`, `src/ux_creator/render.py`, `src/ux_creator/image_delivery.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/projections.py` — Deterministic projections of the UXContract. Mermaid journey/stateDiagram, PlantUML state/Salt wireframe, XState v5 machine JSON, SCXML, Storybook story requirements, the ODI opportunity table, manifest.json and provenance.json. Nothing here judges the design. | `src/ux_creator/report.py` — UX report assembly: ux-report.json plus a human-readable summary. | `src/ux_creator/proposals.py` — QCD triage of change proposals — deterministic auto-send vs hold. A `*.ux-proposals.json` file describes candidate changes the persona (or a sibling) wants to make. `triage` scores each proposal against the contract and assigns a deterministic status: -…"
+          "content": "Primary sources: `src/ux_creator/projections.py`, `src/ux_creator/report.py`, `src/ux_creator/proposals.py`, `src/ux_creator/changes.py`, `src/ux_creator/render.py`, `src/ux_creator/image_delivery.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Be precise about artifact classes: byte-deterministic projections, verdict reports, image/render outputs, and append-only evidence are not interchangeable. A hash or manifest proves identity and freshness, not correctness by itself."
@@ -141,7 +142,7 @@
       "purpose": "Document imports, exports, interchange envelopes, SLP v2 request/response lifecycle, response reconciliation, ownership rules, and the prohibition on importing sister Python packages.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/ux_creator/imports.py`, `src/ux_creator/requests.py`, `src/ux_creator/responses.py`, `src/ux_creator/_envelope.py`, `src/ux_creator/sisters.py`, `docs/sister-cooperation.md`, `docs/records-protocol.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/imports.py` — Sibling-contract import adapters (ADR-0003). Sibling artifacts are validated shallowly, their touchpoint candidates (connector/button/LED/port ids, envelope anchors) are extracted, and a provenance record `{system, path, sha256, extracted}` is appended to… | `src/ux_creator/requests.py` — SLP v2 UX requests from the producer to sister agents. | `src/ux_creator/responses.py` — SLP v2 sister responses and fail-closed liaison reconciliation."
+          "content": "Primary sources: `src/ux_creator/imports.py`, `src/ux_creator/requests.py`, `src/ux_creator/responses.py`, `src/ux_creator/_envelope.py`, `src/ux_creator/sisters.py`, `docs/sister-cooperation.md`, `docs/records-protocol.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Distinguish transport validation from semantic completion. `answered` means a response exists and parses; `done` or equivalent completion requires the responder's declared status, passing gate evidence, artifact hashes, and reconciliation. Also distinguish change requests from direct edits: sisters never edit each other's authoritative inputs."
@@ -157,7 +158,7 @@
       "purpose": "Explain VRP v2 decisions, impressions, vision reviews, read receipts, reconciles, hash chaining/deduplication, blind-review isolation, and why advisory records never override deterministic gates.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/ux_creator/records.py`, `src/ux_creator/_vrp.py`, `src/ux_creator/vrp_hub.py`, `src/ux_creator/advisory.py`, `src/ux_creator/observations.py`, `docs/records-and-vision.md`, `docs/records-protocol.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/records.py` — Typed writers for the VibeBB Record Protocol (VRP) v2. Every sibling plugin keeps the same append-only logs under ``observations/<plugin>/`` (see ``docs/records-protocol.md``). The rules live in ``_vrp.py``, a byte-identical copy of the stdlib hook module… | `src/ux_creator/_vrp.py` — VibeBB Record Protocol (VRP) v2 — stdlib rules shared by every plugin. Append-only JSONL logs live under ``<records_dir>`` (from the plugin's ``hooks/records-policy.json``, normally ``observations/<plugin>``): * ``decisions.jsonl`` — design decisions with… | `src/ux_creator/vrp_hub.py` — Family-wide impression aggregation and concern-cycle detection for UX. UX is the hub of the sister family, so it is the one plugin that reads every VRP log at once. The view is advisory: it never changes a gate verdict."
+          "content": "Primary sources: `src/ux_creator/records.py`, `src/ux_creator/_vrp.py`, `src/ux_creator/vrp_hub.py`, `src/ux_creator/advisory.py`, `src/ux_creator/observations.py`, `docs/records-and-vision.md`, `docs/records-protocol.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Records are evidence and audit history, not verdict authority. Vision observations must be bound to a concrete artifact and hash where required; blind reviewers must not read earlier impressions. Missing records create record debt or review gaps but do not magically invalidate a deterministic artifact unless the repository's hook/gate says so."
@@ -181,36 +182,24 @@
         {
           "content": "Use the child pages rather than embedding every module. Highlight where standard-library-only code is required and where pydantic/mcp or external subprocesses are allowed."
         }
-      ]
-    },
-    {
-      "title": "CLI and Doctor Surface",
-      "purpose": "Document command-line entry points, doctor/environment probes, JSON output conventions, exit/failure behavior, workspace path validation, and how plugin commands reach the CLI.",
-      "page_notes": [
-        {
-          "content": "Primary sources: `src/ux_creator/cli.py`, `src/ux_creator/doctor.py`, `src/ux_creator/__main__.py`, `src/ux_creator/workspace.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/cli.py` — python -m ux_creator — deterministic CLI entry points. Subcommands: doctor, gates, author, render, import, from-ruby, mruby-check, mruby-manifest, request, propose, review-record, review-reconcile, liaison, produce, delegate, intake-record, intake-reconcile,… | `src/ux_creator/doctor.py` — Environment doctor: probe the tools the pipeline depends on. Every check reports \"pass\" (capability present) or \"fail\" (missing/broken). The verdict is fail-closed: any failed capability fails the report. | `src/ux_creator/workspace.py` — Workspace path validation."
-        },
-        {
-          "content": "A doctor probe reports capability or environment health; it does not authorize skipping a required gate. CLI JSON output is machine-facing evidence, so document exact subcommands and failure semantics rather than paraphrasing help text."
-        },
-        {
-          "content": "Connect each important CLI command to the slash command or launcher path that invokes it. State which commands are local diagnostics, which mutate the workspace, and which only read or validate evidence."
-        }
       ],
-      "parent": "Core Engine and Domain Logic"
+      "parent": "Overview"
     },
     {
-      "title": "MCP Server and Tool Boundary",
-      "purpose": "Document the MCP server or equivalent tool surface, schemas, tool arguments, stdio/runtime boundary, workspace access, and what authority the transport does not have.",
+      "title": "CLI, MCP, and Doctor Surface",
+      "purpose": "Document command-line entry points, doctor/environment probes, MCP or script tool surfaces, JSON output conventions, exit/failure behavior, workspace path validation, and how plugin commands reach deterministic execution.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/ux_creator/mcp_server.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/mcp_server.py` — Expose the ux_creator deterministic entry points over a stdio MCP transport. Every tool returns a JSON text payload mirroring the CLI verdicts. The transport never judges the design itself: observations carry no pass authority beyond what the wrapped function…"
+          "content": "Primary sources: `src/ux_creator/cli.py`, `src/ux_creator/doctor.py`, `src/ux_creator/__main__.py`, `src/ux_creator/workspace.py`, `src/ux_creator/mcp_server.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "The MCP layer exposes deterministic entry points over stdio; it does not become a second judgement engine. Tool arguments are validated, outputs mirror CLI verdicts, and missing evidence remains unknown/fail-closed rather than being reinterpreted by the transport."
+          "content": "A doctor probe reports capability or environment health; it does not authorize skipping a required gate. CLI and MCP outputs are machine-facing evidence, so document exact commands, schemas, workspace confinement, and failure semantics rather than paraphrasing help text.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Explain the relationship between MCP tools, CLI subcommands, launcher execution, and hooks. If no MCP server exists, say so explicitly and document the actual CLI/script tool boundary instead of inventing one."
+          "content": "Explain how slash commands, launchers, CLI subcommands, MCP tools or scripts, and hooks connect. If this plugin has no separate MCP server, state that explicitly instead of inventing one.",
+          "author": "VibeBB maintainers"
         }
       ],
       "parent": "Core Engine and Domain Logic"
@@ -220,7 +209,7 @@
       "purpose": "Explain deterministic gate checks, report schemas, pass/fail/unknown semantics, negative tests, stale-input detection, evidence limits, and the exact boundaries of what a passing report proves.",
       "page_notes": [
         {
-          "content": "Primary sources: `src/ux_creator/gates.py`, `src/ux_creator/report.py`, `tests/test_gates.py`, `tests/test_gate_boundaries.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/gates.py` — Deterministic UX gates — the only pass/fail authority. Every check emits a structured result: status is \"pass\", \"fail\", or \"unknown\"; \"unknown\" and \"fail\" both make the design verdict fail (fail-closed). Thresholds are never relaxed to reach a pass. | `src/ux_creator/report.py` — UX report assembly: ux-report.json plus a human-readable summary. | `tests/test_gates.py` — Gate tests, including negative cases that corrupt the judged input."
+          "content": "Primary sources: `src/ux_creator/gates.py`, `src/ux_creator/report.py`, `tests/test_gates.py`, `tests/test_gate_boundaries.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "UX gates are deterministic checks over contract structure, HIG/touchpoint constraints, stage-job linkage, coverage, and generated evidence. Advisory theory lenses, persona judgment, and visual review may guide improvement but never set the verdict."
@@ -232,68 +221,99 @@
       "parent": "Core Engine and Domain Logic"
     },
     {
-      "title": "Authoring and Analysis Pipeline",
-      "purpose": "Explain Ruby DSL authoring, import of sister touchpoint candidates, contract derivation, validation, QCD proposal intake, and how authored UX data becomes deterministic projections.",
+      "title": "UX Contracts, Ruby DSL, and Device API Semantics",
+      "purpose": "Document UX contract ownership, the Ruby DSL boundary, mruby/c device API semantics, validation strictness, and how UX-authored meaning reaches sister implementations.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/ux_creator/ruby_bridge.py`, `src/ux_creator/imports.py`, `src/ux_creator/projections.py`, `ruby/bin/ux-dsl`, `ruby/lib`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/ruby_bridge.py` — Ruby subprocess adapter. `ruby` is an unmodified external runtime: `ruby/bin/ux-dsl file.rb` prints the `.ux.json` contract to stdout, and this module validates it into the UXContract model. Missing ruby or a failing DSL run is fail-closed — the caller… | `src/ux_creator/imports.py` — Sibling-contract import adapters (ADR-0003). Sibling artifacts are validated shallowly, their touchpoint candidates (connector/button/LED/port ids, envelope anchors) are extracted, and a provenance record `{system, path, sha256, extracted}` is appended to… | `src/ux_creator/projections.py` — Deterministic projections of the UXContract. Mermaid journey/stateDiagram, PlantUML state/Salt wireframe, XState v5 machine JSON, SCXML, Storybook story requirements, the ODI opportunity table, manifest.json and provenance.json. Nothing here judges the design."
+          "content": "Primary sources: `src/ux_creator/contract.py`, `src/ux_creator/ruby_bridge.py`, `src/ux_creator/mruby_api.py`, `src/ux_creator/mruby_manifest.py`, `docs/contracts.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Ruby is a design-expression runtime only; judgement and validation live in the Python core. The DSL emits contract JSON and is not a place to hide procedural business logic."
+          "content": "Explain how personas, journeys, statecharts, surfaces, and device API intent are represented as authoritative UX data rather than as loose prose. Show which parts firmware implements and which parts UX itself owns.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Describe the pipeline in input-to-output order and name the data objects passed between stages. Separate deterministic transformation from advisory agent judgment and make clear which steps are subprocesses or external tools."
+          "content": "Do not treat Ruby examples as executable firmware proof. UX defines semantics and acceptance expectations; sister plugins implement or consume those contracts through validated JSON artifacts.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
-      "title": "Export, Render, and Projection Pipeline",
-      "purpose": "Document Mermaid/PlantUML/XState/SCXML/Storybook/mindmap/sequence/WBS projections, PNG rendering, reports, provenance, and mruby manifest emission.",
+      "title": "Product Discovery, CMF, and Proposal Orchestration",
+      "purpose": "Document discovery, journey, CMF, content, and proposal workflows that turn user intent into a coherent product experience contract.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/ux_creator/projections.py`, `src/ux_creator/render.py`, `src/ux_creator/report.py`, `src/ux_creator/mruby_manifest.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/projections.py` — Deterministic projections of the UXContract. Mermaid journey/stateDiagram, PlantUML state/Salt wireframe, XState v5 machine JSON, SCXML, Storybook story requirements, the ODI opportunity table, manifest.json and provenance.json. Nothing here judges the design. | `src/ux_creator/render.py` — Render Mermaid and PlantUML projections to images via subprocesses. `mmdc` (mermaid-cli) and `java -jar $PLANTUML_JAR` run as unmodified external tools. A missing or hung tool never crashes the pipeline: the check records `unknown` in the render report… | `src/ux_creator/report.py` — UX report assembly: ux-report.json plus a human-readable summary."
+          "content": "Primary sources: `src/ux_creator/proposals.py`, `src/ux_creator/production.py`, `plugins/ux/commands/propose.md`, `plugins/ux/commands/cmf.md`, `docs/workflow.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Projections are deterministic views of the contract. External renderers run as subprocesses inside the tools image; a beautiful render does not override structural gate failures."
+          "content": "Trace how research and user input become proposals, CMF decisions, experience requirements, and production-facing inputs. Emphasize evidence ownership and the order in which artifacts are refined.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Cross-link the visual/advisory review path: renders are evidence for review, not gate authority unless a deterministic lint/check reads them. Note deterministic byte stability, image provenance, and any external renderer subprocess requirements."
+          "content": "A polished proposal is still a design artifact, not proof that sisters have implemented it. Keep roadmap, user intent, accepted proposals, and production evidence distinct.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
-      "title": "Ruby DSL and mruby/c Device APIs",
-      "purpose": "Document the Ruby UX DSL, idiomatic Ruby rules, UX-authored mruby/c device API specifications, manifests, firmware handoff, and validation of Ruby-ness versus implementation ownership.",
+      "title": "Sister Registry, Delegation, and Checkpoints",
+      "purpose": "Document the sister registry, task delegation, work checkpoints, review checkpoints, and the coordinator role of UX-creator across the eleven-plugin family.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `ruby/bin/ux-dsl`, `ruby/lib`, `src/ux_creator/ruby_bridge.py`, `src/ux_creator/mruby_api.py`, `src/ux_creator/mruby_manifest.py`, `plugins/ux/skills/ux-mruby`, `plugins/ux/skills/ux-ruby-style`, `docs/research/ruby-idioms.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/ruby_bridge.py` — Ruby subprocess adapter. `ruby` is an unmodified external runtime: `ruby/bin/ux-dsl file.rb` prints the `.ux.json` contract to stdout, and this module validates it into the UXContract model. Missing ruby or a failing DSL run is fail-closed — the caller… | `src/ux_creator/mruby_api.py` — Device API specs (``*.mruby-api.json``) authored by UX. The UX agent designs the *Ruby-ness* of device-specific mruby/c classes and methods: naming, keyword-vs-positional shape, enums, docs and access levels. The spec is the JSON contract handed to… | `src/ux_creator/mruby_manifest.py` — mruby/c UX manifests. The UX agent authors `*.rb` UX logic for firmware that embeds mruby/c. It then emits a ``*.mruby-manifest.json`` next to the sources: the firmware contract pins that file by sha256 (``mrubyc.ux_manifest``) and its ``requires`` block must…"
+          "content": "Primary sources: `src/ux_creator/sisters.py`, `src/ux_creator/delegation.py`, `src/ux_creator/review_checkpoint.py`, `src/ux_creator/work_checkpoint.py`, `docs/sister-cooperation.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "UX owns the Ruby-ness and UX semantics of device APIs, not firmware implementation. The `*.mruby-api.json` contract and manifest are handoff artifacts; firmware validates and implements them in its own repository."
+          "content": "Explain how UX-creator knows the sister inventory, delegates work through OpenHands tasks, and records checkpoint state without taking ownership of sister implementation details.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Cross-link to firmware-agent and simulation/dashboard mruby lanes only as consumers of the handoff. Explain examples such as `examples/mruby-ux` when present and distinguish compile validation from on-device behavior."
+          "content": "Do not infer sister internals from their names or public artifacts alone. Coordination can require evidence and reconciliation, but deterministic verdicts remain with the owning sister.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
     },
     {
-      "title": "Producer Orchestration, CMF, and Proposals",
-      "purpose": "Document production plans, CMF/content authoring, QCD proposal triage, change control, work/review checkpoints, family impression aggregation, and UX's hub role.",
+      "title": "Image Delivery, mruby Manifests, and Production Inputs",
+      "purpose": "Document image delivery, mruby/c manifests, production input assembly, provenance, and the boundary between UX-authored intent and downstream implementation artifacts.",
+      "parent": "Core Engine and Domain Logic",
       "page_notes": [
         {
-          "content": "Primary sources: `src/ux_creator/production.py`, `src/ux_creator/proposals.py`, `src/ux_creator/changes.py`, `src/ux_creator/review_checkpoint.py`, `src/ux_creator/work_checkpoint.py`, `src/ux_creator/vrp_hub.py`, `plugins/ux/skills/ux-production`, `plugins/ux/skills/ux-cmf`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `src/ux_creator/production.py` — Product-level production plan — the producer / orchestrator view (ADR-0015). A ``<product>.production.json`` plan spans every sibling agent and the whole making loop: requirements → design → manufacturing handoff → build → evaluation → revision. Workstreams… | `src/ux_creator/proposals.py` — QCD triage of change proposals — deterministic auto-send vs hold. A `*.ux-proposals.json` file describes candidate changes the persona (or a sibling) wants to make. `triage` scores each proposal against the contract and assigns a deterministic status: -… | `src/ux_creator/changes.py` — Family change control: ECR/ECO records and their deterministic closure check. An ECR names the hash-pinned workspace files a change touches. The ECO that implements it lists every changed file with its before/after sha256, the gate report that passed it, and…"
+          "content": "Primary sources: `src/ux_creator/image_delivery.py`, `src/ux_creator/mruby_manifest.py`, `src/ux_creator/production.py`, `src/ux_creator/projections.py`, `docs/architecture.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "The producer coordinates evidence but does not own sister domain artifacts. QCD triage can auto-send or hold proposals according to deterministic rules; it is not permission to rewrite sister inputs directly."
+          "content": "Describe how visual assets, mruby/c API manifests, and production inputs are packaged with provenance so downstream plugins can consume them without guessing their meaning.",
+          "author": "VibeBB maintainers"
         },
         {
-          "content": "Tie this page to SLP reconciliation, VRP hub aggregation, and production-engineering handoff. Document checkpoint bounds and termination rules so orchestration cannot become an infinite review loop."
+          "content": "Packaging and hash binding do not prove that a device, dashboard, or mechanical artifact was produced or validated. State which downstream evidence must exist before claiming completion.",
+          "author": "VibeBB maintainers"
         }
-      ],
-      "parent": "Core Engine and Domain Logic"
+      ]
+    },
+    {
+      "title": "UX Projections, Reports, and Artifact Ownership",
+      "purpose": "Document UX-generated projections, reports, change artifacts, artifact ownership, regeneration rules, and the evidence readers may rely on.",
+      "parent": "Core Engine and Domain Logic",
+      "page_notes": [
+        {
+          "content": "Primary sources: `src/ux_creator/projections.py`, `src/ux_creator/render.py`, `src/ux_creator/report.py`, `src/ux_creator/changes.py`, `docs/contracts.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone.",
+          "author": "VibeBB maintainers"
+        },
+        {
+          "content": "Catalog the UX outputs and explain which are authoritative inputs, generated projections, review evidence, or change-control artifacts. Make regeneration rather than hand-editing the rule.",
+          "author": "VibeBB maintainers"
+        },
+        {
+          "content": "Do not present a rendered view, report, or exported manifest as the source of truth. Correction belongs in the UX contract or the responsible sister input, followed by regeneration.",
+          "author": "VibeBB maintainers"
+        }
+      ]
     },
     {
       "title": "OpenHands and AgentCanvas Plugin",
@@ -308,7 +328,8 @@
         {
           "content": "Use the child pages for each asset class. Mention installation modes and versioned release verification only at the boundary level."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Agents and Delegation",
@@ -363,7 +384,7 @@
       "purpose": "Document lifecycle hooks by event and effect: session start, intake, pre-tool rails, generated-artifact protection, vision/image records, stop status, record debt, and shared versus repo-specific hooks.",
       "page_notes": [
         {
-          "content": "Primary sources: `plugins/ux/hooks/hooks.json`, `plugins/ux/hooks/records-policy.json`, `plugins/ux/hooks/scripts/_records.py`, `plugins/ux/hooks/scripts/blind_guard.py`, `plugins/ux/hooks/scripts/ensure_agent_profiles.py`, `plugins/ux/hooks/scripts/ensure_llm_profiles.py`, `plugins/ux/hooks/scripts/intake_attachments.py`, `plugins/ux/hooks/scripts/protect_generated.py`, `plugins/ux/hooks/scripts/record_image_observation.py`, `plugins/ux/hooks/scripts/record_vision_tool_event.py`, `plugins/ux/hooks/scripts/report_ux_status.py`, `plugins/ux/hooks/scripts/require_records.py`, `plugins/ux/hooks/scripts/safety_rail.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `plugins/ux/hooks/scripts/_records.py` — Canonical stdlib VRP v2 rules for append-only JSONL record logs, validation, hashing, and deduplication. | `plugins/ux/hooks/scripts/blind_guard.py` — Keeps a blind reviewer isolated by denying reads of earlier reviews and impressions; the guarding hook is declared only by the blind-review agent. | `plugins/ux/hooks/scripts/ensure_agent_profiles.py` — SessionStart provisioning of the repository's VibeBB agent profile so Agent Canvas resolves the intended agent lane."
+          "content": "Primary sources: `plugins/ux/hooks/hooks.json`, `plugins/ux/hooks/records-policy.json`, `plugins/ux/hooks/scripts/_records.py`, `plugins/ux/hooks/scripts/blind_guard.py`, `plugins/ux/hooks/scripts/ensure_agent_profiles.py`, `plugins/ux/hooks/scripts/ensure_llm_profiles.py`, `plugins/ux/hooks/scripts/intake_attachments.py`, `plugins/ux/hooks/scripts/protect_generated.py`, `plugins/ux/hooks/scripts/record_image_observation.py`, `plugins/ux/hooks/scripts/record_vision_tool_event.py`, `plugins/ux/hooks/scripts/report_ux_status.py`, `plugins/ux/hooks/scripts/require_records.py`, `plugins/ux/hooks/scripts/safety_rail.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Hooks enforce narrow deterministic rails; they are not a general security analyzer. Shared canonical hooks must stay synchronized across the family, while repo-specific hooks intentionally differ. Hook denial or record enforcement does not replace a domain gate."
@@ -379,7 +400,7 @@
       "purpose": "Explain how plugin commands resolve the package/image, Docker-only or stdlib-only execution, release-image verification, workspace registry/broker behavior, host-mode exceptions, and failure modes.",
       "page_notes": [
         {
-          "content": "Primary sources: `plugins/ux/scripts/ux_launcher.py`, `plugins/ux/scripts/ux_release_image.py`, `plugins/ux/scripts/workspace_broker.py`, `plugins/ux/skills`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `plugins/ux/scripts/ux_launcher.py` — Resolve the ux_creator package and tools image, then exec inside Docker. Plugin installs update the assets under plugins/ux but do not reinstall the `ux_creator` Python package, and the host interpreter is not guaranteed to carry the package dependencies. The… | `plugins/ux/scripts/ux_release_image.py` — Resolve and authenticate the tools image for a published UX version. | `plugins/ux/scripts/workspace_broker.py` — AgentCanvas registry validation and local MCP stdio routing."
+          "content": "Primary sources: `plugins/ux/scripts/ux_launcher.py`, `plugins/ux/scripts/ux_release_image.py`, `plugins/ux/scripts/workspace_broker.py`, `plugins/ux/skills`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "The launcher is a boundary, not the product logic. It resolves the correct runtime and fails closed when the pinned image or package cannot be found. Any host mode is explicit developer behavior, never an invisible fallback."
@@ -403,7 +424,8 @@
         {
           "content": "Direct readers to the three child pages: image contents/build, digest/attestation/SBOM, and hardening/vulnerability/license controls."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Tools Image Contents and Build",
@@ -426,7 +448,7 @@
       "purpose": "Explain digest pinning, image-digests.json/tools-image.json ownership, release-image verification, Sigstore/GitHub attestation, package-level SPDX SBOM, and what each artifact proves.",
       "page_notes": [
         {
-          "content": "Primary sources: `docker/image-digests.json`, `scripts/print_locked_image.py`, `scripts/pull_locked_image.py`, `scripts/run_in_locked_image.py`, `scripts/package_level_sbom.py`, `scripts/validate_release_candidate.py`, `plugins/ux/scripts/ux_release_image.py`, `scripts/validate_release.sh`, `scripts/validate_release_candidate.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/print_locked_image.py` — Print a digest-pinned image reference from the repository lock. | `scripts/pull_locked_image.py` — Pull a digest-pinned image from the repository lock. | `scripts/run_in_locked_image.py` — Run a command inside the digest-pinned ux-tools image. Resolves the image ref from ``docker/image-digests.json`` (same lock the publish workflow writes), pulls it when absent, then ``docker run``s the given command with the repository bind-mounted at its own…"
+          "content": "Primary sources: `docker/image-digests.json`, `scripts/print_locked_image.py`, `scripts/pull_locked_image.py`, `scripts/run_in_locked_image.py`, `scripts/package_level_sbom.py`, `scripts/validate_release_candidate.py`, `plugins/ux/scripts/ux_release_image.py`, `scripts/validate_release.sh`, `scripts/validate_release_candidate.py`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "A digest lock pins identity; attestation proves the published artifact chain; SBOM supports supply-chain review. None of these alone proves functional correctness. Do not describe checked-in development pins as rewritten by normal feature PRs if the publisher owns them."
@@ -442,7 +464,7 @@
       "purpose": "Document Trivy gates, SARIF/code scanning, container hardening audits, license/notice controls, dependency update surveillance, deferrals, and approved exceptions.",
       "page_notes": [
         {
-          "content": "Primary sources: `scripts/trivy_findings.py`, `scripts/trivy_gate_triage.py`, `scripts/check_dependency_updates.py`, `scripts/dependency_update_deferrals.json`, `THIRD_PARTY_NOTICES.md`, `.trivyignore`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/trivy_findings.py` — Filter a full Trivy JSON report down to the SARIF/gate result set. publish-ux-images.yml and container-audit.yml scan each image once with every scanner at every severity (the full JSON is uploaded as the audit artifact). The SARIF upload — and, in publish,… | `scripts/trivy_gate_triage.py` — Triage Trivy image-gate findings for the publish workflows. Reads a Trivy JSON report (from ``trivy image --format json``) and groups HIGH/CRITICAL findings into the handling buckets the family uses: - ``re-resolve``: packages inside the OpenHands SDK… | `scripts/check_dependency_updates.py` — Report dependency updates without modifying repository source files. Surfaces checked: direct/dev PyPI dependencies (compared against the resolved versions in uv.lock), uv.lock transitive drift via `uv lock --upgrade --dry-run`, the uv required-version pin,…"
+          "content": "Primary sources: `scripts/trivy_findings.py`, `scripts/trivy_gate_triage.py`, `scripts/check_dependency_updates.py`, `scripts/dependency_update_deferrals.json`, `THIRD_PARTY_NOTICES.md`, `.trivyignore`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Vulnerability and license controls are policy gates with explicit waivers or deferrals, not informal judgment. Do not hide known upstream limitations; state whether a finding is fixed, deferred, waived, or not applicable."
@@ -466,14 +488,15 @@
         {
           "content": "Emphasize the difference between local verification, PR CI, locked-image e2e, release verification, and user/physical validation."
         }
-      ]
+      ],
+      "parent": "Overview"
     },
     {
       "title": "Tests, verify_all, and Coverage",
       "purpose": "Document unit/integration tests, verify_all stages/groups/shards, structural coverage ratchets, mutation probes, plugin-load checks, docs checks, negative tests, and how to choose the smallest useful verification.",
       "page_notes": [
         {
-          "content": "Primary sources: `tests`, `scripts/verify_all.py`, `scripts/check_ruby_dsl.py`, `scripts/e2e_authoring.py`, `scripts/verify_all.py`, `scripts/structural_coverage.py`, `scripts/check_plugin_load.py`, `scripts/mutation_probe.py`, `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/verify_all.py` — Run the canonical repository verification stages. Commands declared `barrier=True` always run alone in declaration order; consecutive non-barrier commands run in parallel up to `--jobs` workers. `--group`, `--match`, and `--shard K/N` select subsets so CI can… | `scripts/check_ruby_dsl.py` — Ruby DSL parity and lint checks — run inside the ux-tools image. Verifies that `ruby ruby/bin/ux-dsl` reproduces the committed `examples/smart-kettle/smart-kettle.ux.json` byte-for-byte, that `ruby -w` is warning-clean on the library and runner, that the… | `scripts/e2e_authoring.py` — End-to-end authoring driver: contract -> gates -> projections -> report. Runs inside the digest-pinned ux-tools image (CI) or locally with the tools on PATH. Exits non-zero unless the gate verdict is \"pass\" (fail-closed), so the container exit code is the…"
+          "content": "Primary sources: `tests`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "A skipped test is not evidence. Coverage floors measure structural execution, not product correctness. Plugin-load checks prove asset registration, not a completed domain workflow. Match the verification claim to the exact revision and lane that ran."
@@ -489,7 +512,7 @@
       "purpose": "Document CI workflows, required checks, workflow lint/security, image publishing, release approvals/versioning, post-merge boundaries, maintenance automations, and operational runbooks.",
       "page_notes": [
         {
-          "content": "Primary sources: `.github/workflows/cache-sweep.yml`, `.github/workflows/check-dependency-updates.yml`, `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/workflows/container-audit.yml`, `.github/workflows/dependency-review.yml`, `.github/workflows/ghcr-tag-retention.yml`, `.github/workflows/locked-image-check.yml`, `.github/workflows/main-ci-failure-issue.yml`, `.github/workflows/mutation.yml`, `.github/workflows/pr-branch-cleanup.yml`, `.github/workflows/publish-ux-images.yml`, `.github/workflows/release.yml`, `.github/workflows/scorecard.yml`, `.github/workflows/workflow-lint.yml`, `docs/operations.md`, `scripts/validate_release.sh`, `scripts/validate_release_candidate.py`, `automations/README.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone. Key module intent: `scripts/validate_release_candidate.py` — Resolve a gated UX image candidate for the tagged version."
+          "content": "Primary sources: `.github/workflows/cache-sweep.yml`, `.github/workflows/check-dependency-updates.yml`, `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/workflows/container-audit.yml`, `.github/workflows/dependency-review.yml`, `.github/workflows/ghcr-tag-retention.yml`, `.github/workflows/locked-image-check.yml`, `.github/workflows/main-ci-failure-issue.yml`, `.github/workflows/mutation.yml`, `.github/workflows/pr-branch-cleanup.yml`, `.github/workflows/publish-ux-images.yml`, `.github/workflows/release.yml`, `.github/workflows/scorecard.yml`, `.github/workflows/workflow-lint.yml`, `docs/operations.md`, `scripts/validate_release.sh`, `scripts/validate_release_candidate.py`, `automations/README.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "Required-check behavior is operational truth: a skipped job may satisfy a check, workflow_dispatch does not necessarily satisfy PR rules, and release/publish steps often have main-only or approval boundaries. Do not claim post-merge or production verification from a PR lane alone."
@@ -505,7 +528,7 @@
       "purpose": "Map worked examples, architecture decision records, research notes, feature evaluations, glossaries, and improvement notes; explain which are normative, historical, or exploratory.",
       "page_notes": [
         {
-          "content": "Primary sources: `examples/smart-kettle`, `examples/smart-kettle-product`, `examples/mruby-ux`, `docs/adr`, `docs/research`, `docs/improvement-notes.md`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
+          "content": "Primary sources: `examples/smart-kettle`, `examples/smart-kettle-product`, `examples/mruby-ux`, `docs/adr`, `docs/research`. Use these files as the factual base before summarizing; do not infer behavior from file names alone."
         },
         {
           "content": "ADRs explain decisions and constraints but are not all equally current; research/evaluation notes may be exploratory or negative results. Examples demonstrate supported flows only for the inputs they actually use. Do not treat roadmap or research text as shipped behavior."
