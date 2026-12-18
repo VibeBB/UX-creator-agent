@@ -389,7 +389,7 @@ def test_default_run_uv_reads_update_lines_from_stderr(tmp_path: Path) -> None:
 
 
 def test_latest_in_major_ignores_prereleases() -> None:
-    packument = {
+    packument: dict[str, Any] = {
         "versions": {
             "6.29.1": {},
             "6.29.2": {},
