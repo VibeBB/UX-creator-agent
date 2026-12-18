@@ -897,7 +897,11 @@ def _bundled_undici_version(tarball: bytes) -> str:
 
 def _latest_in_major(packument: dict[str, Any], major: str) -> str:
     versions: list[str] = [
-        v for v in packument.get("versions", {}) if isinstance(v, str) and v.startswith(f"{major}.")
+        v
+        for v in packument.get("versions", {})
+        if isinstance(v, str)
+        and v.startswith(f"{major}.")
+        and all(part.isdigit() for part in v.split("."))
     ]
     versions.sort(key=lambda v: [int(p) for p in v.split(".")])
     return versions[-1] if versions else ""
