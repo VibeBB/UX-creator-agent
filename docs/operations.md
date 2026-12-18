@@ -17,7 +17,7 @@ registered workspace. Do not register workspaces that this agent must not access
 
 The exact audited IDs in the bundled Node block of `.trivyignore`
 expire **2026-12-20**. The affected packages are tar 7.5.22.
-Source: Node 26.15.0 bundled npm.
+Source: Node 26.15.1 bundled npm.
 
 The tar fixes require 7.5.24, 8.0.0, or 8.0.2 depending on the ID.
 Forcing tar 8 into npm is incompatible.
@@ -397,3 +397,36 @@ When sweeping dependencies to latest releases:
   broad transitive upgrade. Repo-specific update: Node.js 26.14.0 -> 26.15.0 in ux-tools.
   Full changelog review:
   [SDK v1.67.0 feature evaluation](research/sdk-v1.67.0-feature-evaluation.md).
+
+- 2026-12-18: Dependency sweep. sdk/tools `==1.67.0` -> `==1.73.1`,
+  uv `==0.13.13` -> `==0.14.0`, pytest-xdist `3.8.0` -> `3.9.0`,
+  ruff `0.17.6` -> `0.17.8`, and codeql-action v4.39.6 -> v4.39.7.
+  Python lockfiles were regenerated with uv 0.14.0, including checker-visible
+  transitive maintenance updates.
+  The dependency checkers now parse uv dry-run update lines from stderr as well
+  as stdout because uv 0.14.0 emits those lines on stderr; this keeps the
+  transitive-drift surface exhaustive.
+  Full shared changelog review:
+  [SDK v1.73.1 feature evaluation](research/sdk-v1.73.1-feature-evaluation.md).
+  Repo-specific updates: IBM Semeru OpenJ9 JRE `27.0.1.0` -> `27.0.1.10`,
+  mruby `4.1.0` -> `4.1.1`, Node.js `26.15.0` -> `26.15.1`, and Ruby `json`
+  `3.2.0` -> `3.3.1`. mruby 4.1.1 is a security-only release for reachable
+  memory-safety bugs; no bytecode format, host gem, or `mrbc` invocation change
+  is adopted. Node 26.15.1 is a patch commit sweep with no CLI migration;
+  bundled npm remains 11.21.3 with tar 7.5.22 and undici 6.29.1, so the npm
+  patching remains necessary. Ruby json 3.3.0/3.3.1 fix frozen-state,
+  generator, IO, nesting, stack-overflow, and exponent parsing edge cases;
+  the JSON API and current compile pipeline need no change. The Semeru release
+  metadata was re-verified as a runtime-only update; no JVM or launcher flags
+  change.
+
+2026-12-18 publish-cache hardening: the tools-image publish build now passes a
+per-run `SECURITY_UPDATE_CACHE_BUSTER` build argument and the Dockerfile uses it
+in the final apt security-refresh layer. This preserves cache reuse for heavy
+toolchain/dependency layers while preventing a stale cached apt layer from
+hiding security fixes that were published after the pinned base digest. Local
+builds keep the deterministic `local` default.
+
+2026-12-18 dependency-checker hardening: bundled npm package latest-version
+selection now ignores prerelease versions instead of failing the whole lookup,
+so a beta in a later major cannot hide stable patch drift in the pinned major.

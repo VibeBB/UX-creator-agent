@@ -14,6 +14,7 @@ from scripts.check_dependency_updates import (
     DependencyStatus,
     _aquasecurity_version_inputs,  # pyright: ignore[reportPrivateUsage]
     _github_latest_tag,  # pyright: ignore[reportPrivateUsage]
+    _latest_in_major,  # pyright: ignore[reportPrivateUsage]
     check_bundled_undici,
     check_docker_args,
     check_docker_base,
@@ -372,3 +373,28 @@ def test_check_bundled_undici_resolves_npm_via_node_index(tmp_path: Path):
     assert bundled.latest == "6.29.0 (node v9.9.9 npm 1.2.3)"
     assert not bundled.outdated
     assert "still required" in bundled.note
+
+
+def test_default_run_uv_reads_update_lines_from_stderr(tmp_path: Path) -> None:
+    fake_uv = tmp_path / "fake-uv"
+    fake_uv.write_text(
+        "#!/bin/sh\necho 'Update transitive-dep v1.0.0 -> v1.1.0' >&2\n",
+        encoding="utf-8",
+    )
+    fake_uv.chmod(0o755)
+    output = check_dependency_updates_module._default_run_uv(  # pyright: ignore[reportPrivateUsage]
+        [str(fake_uv)], tmp_path
+    )
+    assert "Update transitive-dep v1.0.0 -> v1.1.0" in output
+
+
+def test_latest_in_major_ignores_prereleases() -> None:
+    packument: dict[str, Any] = {
+        "versions": {
+            "6.29.1": {},
+            "6.29.2": {},
+            "6.30.0-beta.1": {},
+            "7.0.0": {},
+        }
+    }
+    assert _latest_in_major(packument, "6") == "6.29.2"

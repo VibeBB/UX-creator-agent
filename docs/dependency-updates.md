@@ -1,5 +1,19 @@
 # Dependency updates
 
+## 2026-12-18 update (sdk 1.73.1, uv 0.14.0, codeql-action v4.39.7)
+
+sdk/tools `==1.67.0` -> `==1.73.1`, uv `==0.13.13` -> `==0.14.0`,
+pytest-xdist `3.8.0` -> `3.9.0`, ruff `0.17.6` -> `0.17.8`, and
+codeql-action v4.39.6 -> v4.39.7. Python lockfiles were regenerated with
+uv 0.14.0, including checker-visible transitive maintenance updates. The
+dependency checker now parses uv dry-run update lines from stderr as well as
+stdout because uv 0.14.0 emits those lines on stderr; this keeps the
+transitive-drift surface exhaustive.
+Full shared changelog review:
+[SDK v1.73.1 feature evaluation](research/sdk-v1.73.1-feature-evaluation.md).
+
+Repo-specific updates: IBM Semeru OpenJ9 JRE `27.0.1.0` -> `27.0.1.10`, mruby `4.1.0` -> `4.1.1`, Node.js `26.15.0` -> `26.15.1`, and Ruby `json` `3.2.0` -> `3.3.1`. mruby is a security-only memory-safety release; Node keeps npm 11.21.3 with the same vendored tar/undici patch need; json fixes edge-case correctness without an API migration; Semeru is runtime-only.
+
 ## 2026-12-10 update (sdk 1.67.0, codeql-action v4.39.6)
 
 sdk/tools `==1.66.0` -> `==1.67.0`, codeql-action v4.39.5 -> v4.39.6.
@@ -147,8 +161,8 @@ Node.js `26.11.1` -> `26.12.0` and PlantUML `1.2026.8` -> `1.2026.9` (both sha25
 
 | Package | Pin | Source | Decision |
 | --- | --- | --- | --- |
-| openhands-sdk | `==1.67.0` | PyPI | Exact pin — plugin API contract; same pin as the sibling plugins so a merged conversation sees one SDK. |
-| openhands-tools | `==1.67.0` | PyPI | Exact pin — matches SDK. |
+| openhands-sdk | `==1.73.1` | PyPI | Exact pin — plugin API contract; same pin as the sibling plugins so a merged conversation sees one SDK. |
+| openhands-tools | `==1.73.1` | PyPI | Exact pin — matches SDK. |
 
 The `sdk-check` group is installed by default (`tool.uv default-groups`) so
 pyright strict can type `check_plugin_load.py`; the Docker image excludes it
@@ -169,7 +183,7 @@ via `uv export --no-dev`.
 
 | Tool | Pin | Where |
 | --- | --- | --- |
-| uv | `==0.13.13` | `[tool.uv] required-version` |
+| uv | `==0.14.0` | `[tool.uv] required-version` |
 | Python | `>=3.12`, CI matrix 3.12/3.13/3.14 (+3.15 canary) | pyproject `requires-python` |
 | zizmor | `1.31.1` (uvx pin) | `workflow-lint.yml` |
 
@@ -201,16 +215,16 @@ All `uses:` entries are pinned to a 40-char SHA with a `# vX.Y.Z` comment:
 
 | Item | Pin | Where |
 | --- | --- | --- |
-| ruby base image | `ruby:4.0.7-slim-trixie` (digest-pinned) | `docker/ux-tools.Dockerfile` `FROM` |
-| uv | `0.13.0` (+ `UV_DIGEST`) | `docker/ux-tools.Dockerfile` `ARG UV_VERSION` (must equal `[tool.uv] required-version`) |
+| ruby base image | `ruby:4.0.10-slim-trixie` (digest-pinned) | `docker/ux-tools.Dockerfile` `FROM` |
+| uv | `0.14.0` (+ `UV_DIGEST`) | `docker/ux-tools.Dockerfile` `ARG UV_VERSION` (must equal `[tool.uv] required-version`) |
 | Python in image | `3.14` | `uv python install` inside the Dockerfile |
-| IBM Semeru OpenJ9 JRE | `27.0.0.0` (+sha256) | `ARG SEMERU_JRE_VERSION` — `ibmruntimes/semeru27-binaries` releases |
-| PlantUML MIT jar | `1.2026.9` (+sha256) | `ARG PLANTUML_VERSION` — `plantuml/plantuml` releases |
-| mruby | `4.0.0` (+sha256) | `ARG MRUBY_VERSION` — `mruby/mruby` releases |
-| Node.js | `26.12.0` (+sha256) | `ARG NODE_VERSION` — `nodejs/node` releases; official tarball → `/usr/local` |
-| npm vendored patches | brace-expansion `5.0.12`, undici `6.28.1` (+sha256) | Dockerfile ARGs — registry tarballs applied over `npm/node_modules`; pins follow npm's bundled majors, so they are intentionally NOT tracked as docker-arg surfaces |
-| mermaid-cli | `12.0.0` | `ARG MERMAID_CLI_VERSION` — `mermaid-js/mermaid-cli` releases |
-| rubocop / minitest / json | `1.91.0` / `6.0.6` / `3.0.2` | Dockerfile ARGs — rubygems |
+| IBM Semeru OpenJ9 JRE | `27.0.1.10` (+sha256) | `ARG SEMERU_JRE_VERSION` — `ibmruntimes/semeru27-binaries` releases |
+| PlantUML MIT jar | `1.2026.10` (+sha256) | `ARG PLANTUML_VERSION` — `plantuml/plantuml` releases |
+| mruby | `4.1.1` (+sha256) | `ARG MRUBY_VERSION` — `mruby/mruby` releases |
+| Node.js | `26.15.1` (+sha256) | `ARG NODE_VERSION` — `nodejs/node` releases; official tarball → `/usr/local` |
+| npm vendored patches | brace-expansion `5.0.12`, undici `6.29.2` (+sha256) | Dockerfile ARGs — registry tarballs applied over `npm/node_modules`; pins follow npm's bundled majors, so they are intentionally NOT tracked as docker-arg surfaces |
+| mermaid-cli | `12.2.0` | `ARG MERMAID_CLI_VERSION` — `mermaid-js/mermaid-cli` releases |
+| rubocop / minitest / json | `1.93.0` / `6.1.0` / `3.3.1` | Dockerfile ARGs — rubygems |
 | Debian 13 (trixie) packages | unpinned | apt install layer (graphviz, chromium, CJK fonts, build tools, libpcre2-8-0, openssl trio for deb13u3) |
 
 ## Workflow git clone pins

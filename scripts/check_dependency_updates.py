@@ -95,7 +95,7 @@ def _default_run_uv(command: list[str], cwd: Path) -> str:
         check=True,
         timeout=SUBPROCESS_TIMEOUT_SECONDS,
     )
-    return result.stdout
+    return result.stdout + result.stderr
 
 
 def _default_list_remote_tags(url: str) -> list[str]:
@@ -897,7 +897,11 @@ def _bundled_undici_version(tarball: bytes) -> str:
 
 def _latest_in_major(packument: dict[str, Any], major: str) -> str:
     versions: list[str] = [
-        v for v in packument.get("versions", {}) if isinstance(v, str) and v.startswith(f"{major}.")
+        v
+        for v in packument.get("versions", {})
+        if isinstance(v, str)
+        and v.startswith(f"{major}.")
+        and all(part.isdigit() for part in v.split("."))
     ]
     versions.sort(key=lambda v: [int(p) for p in v.split(".")])
     return versions[-1] if versions else ""
