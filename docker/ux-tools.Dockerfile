@@ -25,6 +25,14 @@ ARG BRACE_EXPANSION_SHA256=ef8448ec78f20b692f04fa6d01f39b5ab34c66404bea3429f5a39
 ARG UNDICI_VERSION=6.29.2
 # sha256 of https://registry.npmjs.org/undici/-/undici-6.29.2.tgz
 ARG UNDICI_SHA256=34fa0efc6d579df3d7519bdcd17ada0d9f5dfe5f655b76481a2bd5c9e43e76fb
+# npm's vendored tar 7.x line remains ABI/API-compatible with npm; tar 8
+# removes the callback/Node-stream API npm and pacote use.
+ARG TAR_VERSION=7.5.24
+# sha256 of https://registry.npmjs.org/tar/-/tar-7.5.24.tgz
+ARG TAR_SHA256=c6720e7bb10839d1bc01261741b12ec0e5f46d16f15f5e5691ce6bae561d85f6
+ARG HTTP_CACHE_SEMANTICS_VERSION=4.3.0
+# sha256 of https://registry.npmjs.org/http-cache-semantics/-/http-cache-semantics-4.3.0.tgz
+ARG HTTP_CACHE_SEMANTICS_SHA256=d75e1e6a11587954da5e2f0e2b5c4b397a16d28cc2f7bdf64e9027fc2fe593ee
 ARG MERMAID_CLI_VERSION=12.2.0
 # sha256 of https://registry.npmjs.org/@mermaid-js/mermaid-cli/-/mermaid-cli-12.2.0.tgz
 ARG MERMAID_CLI_SHA256=5aea6d89f3c54cfdff969430e1bcdc0212459806d74fd450d4a36d3144869a3b
@@ -116,9 +124,10 @@ RUN curl --fail --location --silent --show-error \
         > /usr/share/doc/node/SOURCE
 
 # Patch npm's vendored dependencies in place: the bundled npm ships
-# vulnerable brace-expansion (CVE-2026-102276, CVE-2026-102278) and
-# undici (CVE-2026-109383, CVE-2026-109869, CVE-2026-87018), and the
-# publish Trivy gate counts them as fixable findings. These pins follow
+# vulnerable brace-expansion (CVE-2026-102276, CVE-2026-102278),
+# undici (CVE-2026-109383, CVE-2026-109869, CVE-2026-87018), tar, and
+# http-cache-semantics copies; the publish Trivy gate counts them as
+# fixable findings. These pins follow
 # npm's bundled tree (patch-level bumps within its vendored majors), not
 # upstream latest — drop this block once NODE_VERSION's npm vendors the
 # fixed versions.
@@ -139,9 +148,27 @@ RUN npm_root=/usr/local/lib/node_modules/npm/node_modules \
     && rm -rf "${npm_root}/undici" \
     && mkdir -p "${npm_root}/undici" \
     && tar -xzf /tmp/undici.tgz -C "${npm_root}/undici" --strip-components=1 \
-    && rm -f /tmp/brace-expansion.tgz /tmp/undici.tgz \
+    && curl --fail --location --silent --show-error \
+        --retry 8 --retry-delay 20 --retry-max-time 600 --retry-all-errors \
+        --output /tmp/node-tar.tgz \
+        "https://registry.npmjs.org/tar/-/tar-${TAR_VERSION}.tgz" \
+    && echo "${TAR_SHA256}  /tmp/node-tar.tgz" | sha256sum --check \
+    && rm -rf "${npm_root}/tar" \
+    && mkdir -p "${npm_root}/tar" \
+    && tar -xzf /tmp/node-tar.tgz -C "${npm_root}/tar" --strip-components=1 \
+    && curl --fail --location --silent --show-error \
+        --retry 8 --retry-delay 20 --retry-max-time 600 --retry-all-errors \
+        --output /tmp/http-cache-semantics.tgz \
+        "https://registry.npmjs.org/http-cache-semantics/-/http-cache-semantics-${HTTP_CACHE_SEMANTICS_VERSION}.tgz" \
+    && echo "${HTTP_CACHE_SEMANTICS_SHA256}  /tmp/http-cache-semantics.tgz" | sha256sum --check \
+    && rm -rf "${npm_root}/http-cache-semantics" \
+    && mkdir -p "${npm_root}/http-cache-semantics" \
+    && tar -xzf /tmp/http-cache-semantics.tgz -C "${npm_root}/http-cache-semantics" --strip-components=1 \
+    && rm -f /tmp/brace-expansion.tgz /tmp/undici.tgz /tmp/node-tar.tgz /tmp/http-cache-semantics.tgz \
     && grep -F "\"version\": \"${BRACE_EXPANSION_VERSION}\"" "${npm_root}/brace-expansion/package.json" \
     && grep -F "\"version\": \"${UNDICI_VERSION}\"" "${npm_root}/undici/package.json" \
+    && grep -F "\"version\": \"${TAR_VERSION}\"" "${npm_root}/tar/package.json" \
+    && grep -F "\"version\": \"${HTTP_CACHE_SEMANTICS_VERSION}\"" "${npm_root}/http-cache-semantics/package.json" \
     && npm --version
 
 # Install mermaid-cli from the registry tarball so the fetch is
