@@ -1,5 +1,10 @@
 # Dependency updates
 
+## 2026-12-26 update (mcp 2.4.1, harden-runner v2.24.1)
+
+mcp `2.3.0` -> `2.4.1`, harden-runner `v2.24.0` -> `v2.24.1`, and Python lockfiles were regenerated with uv 0.14.0, including checker-visible transitive maintenance updates. Heavyweight external artifacts were downloaded and hash-verified before pinning. The dependency checker reports zero non-deferred outdated rows after the sweep. Full changelog review: [dependency sweep 2026-12-26](research/dependency-sweep-2026-12-26.md).
+Repo-specific updates: Ruby `json` `3.3.1` -> `3.3.2`.
+
 ## 2026-12-18 update (sdk 1.73.1, uv 0.14.0, codeql-action v4.39.7)
 
 sdk/tools `==1.67.0` -> `==1.73.1`, uv `==0.13.13` -> `==0.14.0`,
@@ -155,7 +160,7 @@ Node.js `26.11.1` -> `26.12.0` and PlantUML `1.2026.8` -> `1.2026.9` (both sha25
 | Package | Pin | Source | Decision |
 | --- | --- | --- | --- |
 | pydantic | `>=2` | PyPI | Floor pin — v2 API only (`model_validate`, `model_dump`). |
-| mcp | `>=1.29,<2` | PyPI | stdio server boundary; `<2` caps the breaking major. |
+| mcp | `>=2` | PyPI | stdio server boundary; v2 runtime adopted in the 2026-11-14 sweep. |
 
 ## SDK check group (plugin-load / install smoke only)
 
@@ -209,7 +214,7 @@ All `uses:` entries are pinned to a 40-char SHA with a `# vX.Y.Z` comment:
 | github/codeql-action/upload-sarif | v4.38.2 |
 | hadolint/hadolint-action | v3.5.0 |
 | ossf/scorecard-action | v2.4.4 |
-| step-security/harden-runner | v2.22.1 |
+| step-security/harden-runner | v2.24.1 |
 
 ## Docker image pins
 
@@ -224,7 +229,7 @@ All `uses:` entries are pinned to a 40-char SHA with a `# vX.Y.Z` comment:
 | Node.js | `26.15.1` (+sha256) | `ARG NODE_VERSION` — `nodejs/node` releases; official tarball → `/usr/local` |
 | npm vendored patches | brace-expansion `5.0.12`, undici `6.29.2` (+sha256) | Dockerfile ARGs — registry tarballs applied over `npm/node_modules`; pins follow npm's bundled majors, so they are intentionally NOT tracked as docker-arg surfaces |
 | mermaid-cli | `12.2.0` | `ARG MERMAID_CLI_VERSION` — `mermaid-js/mermaid-cli` releases |
-| rubocop / minitest / json | `1.93.0` / `6.1.0` / `3.3.1` | Dockerfile ARGs — rubygems |
+| rubocop / minitest / json | `1.93.0` / `6.1.0` / `3.3.2` | Dockerfile ARGs — rubygems |
 | Debian 13 (trixie) packages | unpinned | apt install layer (graphviz, chromium, CJK fonts, build tools, libpcre2-8-0, openssl trio for deb13u3) |
 
 ## Workflow git clone pins
