@@ -94,3 +94,16 @@ edge cases. The UX DSL uses ordinary `JSON.parse`/`JSON.generate`, not the
 streaming ResumableParser or RFC 8785 modes, so no call-site migration or
 new feature is adopted. The native-extension correctness and memory fixes
 are still directly relevant to the pinned tools image and are adopted.
+
+
+## Follow-up bundled npm dependency evaluation: tar and http-cache-semantics
+
+Node 26.15.1's bundled npm was re-evaluated after the December 20 waiver
+expired. The npm/pacote tree still uses tar's callback and Node-stream APIs,
+which tar 8 removes, so tar 8 cannot be forced into npm without breaking the
+package manager. tar 7.5.24 is the latest compatible 7.x release and clears
+the one advisory fixed on that line; the remaining v8-only advisories stay
+time-boxed upstream waivers. http-cache-semantics 4.3.0 is adopted as the
+current compatible cache-correctness fix. Both registry tarballs are
+sha256-verified before the vendored trees are replaced in place, and the
+dependency checker now tracks both pins.

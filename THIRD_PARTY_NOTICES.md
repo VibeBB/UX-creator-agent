@@ -20,6 +20,8 @@ import-linked into `ux_creator` (per ADR-0004).
 | Node.js | `v26.15.1` sha256-pinned tarball → `/usr/local` | MIT | mermaid-cli + npm runtime |
 | brace-expansion (npm vendored patch) | `5.0.12` sha256-pinned registry tarball → `/usr/local/lib/node_modules/npm/node_modules` | MIT | Publish-gate fix for npm's vendored copy |
 | undici (npm vendored patch) | `6.29.2` sha256-pinned registry tarball → `/usr/local/lib/node_modules/npm/node_modules` | MIT | Publish-gate fix for npm's vendored copy |
+| tar (npm vendored patch) | `7.5.24` sha256-pinned registry tarball → `/usr/local/lib/node_modules/npm/node_modules` | BlueOak-1.0.0 | Publish-gate fix for npm's vendored copy |
+| http-cache-semantics (npm vendored patch) | `4.3.0` sha256-pinned registry tarball → `/usr/local/lib/node_modules/npm/node_modules` | BSD-2-Clause | Cache-correctness fix for npm's vendored copy |
 | mruby | `4.1.1` sha256-pinned tarball → `/opt/mruby` | MIT | `mruby`/`mrbc` for firmware-side UX checks |
 | rubocop | `gem rubocop:1.93.0` | MIT | Ruby linter |
 | minitest | `gem minitest:6.1.0` | MIT | Ruby test framework |

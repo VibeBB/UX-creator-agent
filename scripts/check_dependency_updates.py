@@ -872,6 +872,8 @@ def _default_fetch_bytes(url: str) -> bytes:
 _NPM_LATEST_URL = "https://registry.npmjs.org/npm/latest"
 _UNDICI_PACKUMENT_URL = "https://registry.npmjs.org/undici"
 _UNDICI_ARG = re.compile(r"^ARG\s+UNDICI_VERSION=(\S+)", re.M)
+_TAR_ARG = re.compile(r"^ARG\s+TAR_VERSION=(\S+)", re.M)
+_HTTP_CACHE_SEMANTICS_ARG = re.compile(r"^ARG\s+HTTP_CACHE_SEMANTICS_VERSION=(\S+)", re.M)
 _NODE_INDEX_URL = "https://nodejs.org/dist/index.json"
 _NODE_ARG = re.compile(r"^ARG\s+NODE_VERSION=(\S+)", re.M)
 
@@ -905,6 +907,55 @@ def _latest_in_major(packument: dict[str, Any], major: str) -> str:
     ]
     versions.sort(key=lambda v: [int(p) for p in v.split(".")])
     return versions[-1] if versions else ""
+
+
+def _check_bundled_npm_package(
+    repo_root: Path,
+    name: str,
+    version_pattern: re.Pattern[str],
+    fetch_json: FetchJson,
+) -> list[DependencyStatus]:
+    pin = ""
+    source = "docker/"
+    for dockerfile in sorted((repo_root / "docker").glob("*.Dockerfile")):
+        match = version_pattern.search(dockerfile.read_text(encoding="utf-8"))
+        if match is not None:
+            pin = match.group(1)
+            source = str(dockerfile.relative_to(repo_root))
+            break
+    if not pin:
+        return []
+    latest = ""
+    try:
+        packument = fetch_json(f"https://registry.npmjs.org/{name}")
+        latest = _latest_in_major(packument, pin.split(".")[0])
+    except (OSError, ValueError, AttributeError):
+        latest = ""
+    return [
+        DependencyStatus(
+            "bundled",
+            name,
+            pin,
+            latest or "?",
+            source,
+            bool(latest) and latest != pin,
+            "" if latest else "fetch failed",
+            fetch_failed=not latest,
+        )
+    ]
+
+
+def check_bundled_tar_http_cache_semantics(
+    repo_root: Path,
+    *,
+    fetch_json: FetchJson = _default_fetch_json,
+) -> list[DependencyStatus]:
+    return [
+        *_check_bundled_npm_package(repo_root, "tar", _TAR_ARG, fetch_json),
+        *_check_bundled_npm_package(
+            repo_root, "http-cache-semantics", _HTTP_CACHE_SEMANTICS_ARG, fetch_json
+        ),
+    ]
 
 
 def check_bundled_undici(
@@ -1039,6 +1090,7 @@ def check_dependency_updates(
         *check_lynis_pin(repo_root, list_remote_tags=cached_tags),
         *check_workflow_tool_pins(repo_root, fetch_json=fetch_json, list_remote_tags=cached_tags),
         *check_bundled_undici(repo_root, fetch_json=fetch_json),
+        *check_bundled_tar_http_cache_semantics(repo_root, fetch_json=fetch_json),
     ]
 
 
