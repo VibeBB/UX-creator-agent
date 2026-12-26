@@ -30,7 +30,7 @@ ARG MERMAID_CLI_VERSION=12.2.0
 ARG MERMAID_CLI_SHA256=5aea6d89f3c54cfdff969430e1bcdc0212459806d74fd450d4a36d3144869a3b
 ARG RUBOCOP_VERSION=1.93.0
 ARG MINITEST_VERSION=6.1.0
-ARG JSON_VERSION=3.3.1
+ARG JSON_VERSION=3.3.2
 
 # Fail the build when the left side of a verification pipe (curl|sha256sum)
 # breaks instead of silently passing the right side.
