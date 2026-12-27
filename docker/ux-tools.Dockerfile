@@ -348,3 +348,7 @@ RUN ruby -w -c /opt/ux/ruby/lib/ux_dsl.rb \
     && java -jar /opt/plantuml/plantuml.jar -tsvg -output /tmp /tmp/smoke.puml \
     && test -s /tmp/smoke.svg \
     && rm -rf /tmp/smoke*
+
+# CIS Docker DS-0026: the image is a batch CLI, not a long-running service —
+# mark the absence of a probe explicitly instead of leaving it undefined.
+HEALTHCHECK NONE
