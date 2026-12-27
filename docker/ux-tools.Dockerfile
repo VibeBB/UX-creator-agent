@@ -3,7 +3,7 @@ ARG UV_DIGEST=sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358
 FROM ghcr.io/astral-sh/uv:${UV_VERSION}@${UV_DIGEST} AS uv
 
 # ruby:4.0.10-slim-trixie — Debian 13 with Ruby 4.0.10 (YJIT+ZJIT).
-FROM ruby:4.0.10-slim-trixie@sha256:a4b3e62bfe56bd267a3aeacc1b89aea96be919faa0c7d77c6346e2ac14f6c175
+FROM ruby:4.0.10-slim-trixie@sha256:a8dbaa17068941812c9eeee3cfccf8ee4e46ca862eb70edf12659bc261b49f57
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG UV_VERSION=0.14.0
