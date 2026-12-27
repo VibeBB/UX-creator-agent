@@ -67,8 +67,7 @@ jobs:
           git diff --name-only "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" "$HEAD_SHA" > "$RUNNER_TEMP/changed-files"
           # docker/image-digests.json is written by the publish workflow
           # itself; a lock-only diff must not pay an image rebuild.
-          if grep -Ev '^docker/image-digests\.json$' "$RUNNER_TEMP/changed-files" \
-            | grep -Eq '^(docker/|\.dockerignore$)'; then
+          if grep -Eq '^(docker/|\.dockerignore$)' < <(grep -Ev '^docker/image-digests\.json$' "$RUNNER_TEMP/changed-files"); then
             echo "docker=true" >> "$GITHUB_OUTPUT"
           else
             echo "docker=false" >> "$GITHUB_OUTPUT"
